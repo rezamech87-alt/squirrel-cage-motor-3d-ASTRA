@@ -6,7 +6,7 @@ import { VIEWS, ViewId } from "./data/views";
 import { Mount, VARIANTS, VariantId } from "./data/variants";
 
 export type Lang = "en" | "de";
-export type Page = "motor" | "electricity" | "field" | "speed" | "curve" | "circuit" | "starting" | "vfd" | "mv" | "cooling" | "insulation" | "bearings" | "energy" | "nameplate" | "selection" | "retrofit" | "calculators" | "faults" | "monitoring" | "testbench" | "academy" | "about";
+export type Page = "motor" | "electricity" | "field" | "speed" | "curve" | "circuit" | "starting" | "vfd" | "mv" | "cooling" | "insulation" | "bearings" | "protection" | "energy" | "nameplate" | "selection" | "retrofit" | "calculators" | "faults" | "monitoring" | "testbench" | "academy" | "about";
 export type Axis = "x" | "z";
 export interface Options { encoder: boolean; heater: boolean; insulated: boolean; grease: boolean; groundBrush: boolean; skew: boolean }
 export interface UI {

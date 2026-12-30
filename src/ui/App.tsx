@@ -16,6 +16,7 @@ const page = (f: () => Promise<Record<string, React.ComponentType>>, name: strin
 const CONTENT: Partial<Record<Page, React.ComponentType>> = {
   electricity: page(() => import("./pages/Electricity") as never, "Electricity"), field: page(() => import("./pages/FieldLab") as never, "FieldLab"), speed: page(() => import("./pages/Speed") as never, "SpeedPage"),
   starting: page(() => import("./pages/Starting") as never, "Starting"), vfd: page(() => import("./pages/Vfd") as never, "Vfd"), mv: page(() => import("./pages/Mv") as never, "Mv"),
+  cooling: page(() => import("./pages/Cooling") as never, "Cooling"), insulation: page(() => import("./pages/Insulation") as never, "Insulation"), bearings: page(() => import("./pages/Bearings") as never, "Bearings"), protection: page(() => import("./pages/Protection") as never, "Protection"), energy: page(() => import("./pages/Energy") as never, "Energy"), 
   curve: page(() => import("./pages/Curve") as never, "Curve"), circuit: page(() => import("./pages/Circuit") as never, "Circuit"), about: page(() => import("./pages/About") as never, "About"),
 };
 const SPLIT: Page[] = ["field", "curve", "cooling", "bearings", "faults", "academy"];

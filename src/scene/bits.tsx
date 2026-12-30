@@ -45,17 +45,17 @@ function dashes() {
   dash = new THREE.CanvasTexture(c); dash.wrapS = THREE.RepeatWrapping; return dash;
 }
 /** Moving dashes along a path. `speed()` in units per second is read every frame from the simulation. */
-export function Flow({ pts, r = 0.02, color, speed, spacing = 0.7, on = true }: { on?: boolean; pts: V3[]; r?: number; color: string; speed: () => number; spacing?: number }) {
+export function Flow({ pts, r = 0.02, color, speed, spacing = 0.7, on = true, front = false }: { on?: boolean; front?: boolean; pts: V3[]; r?: number; color: string; speed: () => number; spacing?: number }) {
   const g = useGeo(() => tube(pts, r, 90), [JSON.stringify(pts), r]);
   const mat = useMemo(() => {
     const t = dashes().clone(); t.needsUpdate = true;
     t.repeat.set(Math.max(1, Math.round(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))).getLength() / spacing)), 1);
-    return new THREE.MeshBasicMaterial({ map: t, color, transparent: true, depthWrite: false, toneMapped: false });
+    return new THREE.MeshBasicMaterial({ map: t, color, transparent: true, depthWrite: false, depthTest: !front, toneMapped: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [color, spacing]);
   useEffect(() => () => { mat.map?.dispose(); mat.dispose(); }, [mat]);
   useFrame(() => { const v = speed(); mat.map!.offset.x -= (v * shown.dt) / spacing; mat.opacity = Math.min(1, 0.12 + Math.abs(v) * 1.2); });
-  return <mesh visible={on} geometry={g} material={mat} raycast={() => null} />;
+  return <mesh visible={on} renderOrder={front ? 5 : 0} geometry={g} material={mat} raycast={() => null} />;
 }
 /** Text label as a plain element beside the canvas that follows a 3D point. */
 export function Tag({ p, text, tone }: { p: V3; text: string; tone?: string }) {

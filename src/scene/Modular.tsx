@@ -52,11 +52,11 @@ class Tube { g; constructor(x: number, y: number) { this.g = ring(0.044, 0.058, 
 /** Warm inner air (light) and outer coolant (cyan or blue) are two separate circuits. */
 export function CoolantFlow({ kind }: { kind: "IC611" | "IC81W" | "IC01" }) {
   const inner: V3[][] = [1, -1].map((s) => [[s * 0.9, 1.7, 0.2], [s * 1.0, 1.5, 1.0], [s * 1.05, 1.1, 1.55], [s * 0.9, 0.3, 1.5], [s * 0.45, 0.2, 1.3], [s * 1.38, 0.4, 0.4], [s * 1.38, 0.3, -1.0], [s * 0.9, 0.6, -1.6], [s * 0.8, 1.5, -1.2], [s * 0.7, 2.1, -0.9], [s * 0.9, 1.9, 0.0]]);
-  if (kind === "IC01") return <>{[1, -1].flatMap((s) => [-0.8, -0.4, 0].map((y, i) => <Flow key={`${s}${i}`} color={COLORS.air} r={0.025} speed={airSpeed} pts={[[s * 3, y, 2.4 - i * 0.3], [s * 1.2, y, 1.6], [s * 0.8, y * 0.5 + 0.2, 1.4], [s * 1.38, y * 0.4, 0.3], [s * 1.3, y * 0.6, -1.2], [s * 1.4, y - 0.2, -0.3], [s * 2.2, y - 0.3, 0], [s * 3.1, y - 0.4, 0.1]]} />))}</>;
+  if (kind === "IC01") return <>{[1, -1].flatMap((s) => [-0.8, -0.4, 0].map((y, i) => <Flow front key={`${s}${i}`} color={COLORS.air} r={0.025} speed={airSpeed} pts={[[s * 3, y, 2.4 - i * 0.3], [s * 1.2, y, 1.6], [s * 0.8, y * 0.5 + 0.2, 1.4], [s * 1.38, y * 0.4, 0.3], [s * 1.3, y * 0.6, -1.2], [s * 1.4, y - 0.2, -0.3], [s * 2.2, y - 0.3, 0], [s * 3.1, y - 0.4, 0.1]]} />))}</>;
   return <>
-    {inner.map((p, i) => <Flow key={i} color="#e8875a" r={0.03} speed={airSpeed} pts={p} />)}
-    {kind === "IC611" ? [-0.82, -0.26, 0.3, 0.86].map((x, i) => <Flow key={x} color={COLORS.air} r={0.035} speed={airSpeed} pts={[[x * 0.6, -0.2, -4], [x * 0.5, 0.2, -2.9], [x, 1.3, -2.3], [x, 2 + (i % 2) * 0.44, -2.2], [x, 2 + (i % 2) * 0.44, -1.6], [x, 2 + (i % 2) * 0.44, 1.7], [x, 2 + (i % 2) * 0.44, 3]]} />)
-      : [2.0, 2.44].map((y) => <Flow key={y} color="#2b7fe0" r={0.04} speed={waterSpeed} pts={[[0.7, 2.2, -4], [0.7, 2.2, -2.4], [0.58, y, -1.6], [0.58, y, 1.5], [0.4, y, 1.86], [-0.4, y, 1.86], [-0.54, y, 1.5], [-0.54, y, -1.6], [-0.7, 2.2, -2.4], [-0.7, 2.2, -4]]} />)}
+    {inner.map((p, i) => <Flow front key={i} color="#e8875a" r={0.03} speed={airSpeed} pts={p} />)}
+    {kind === "IC611" ? [-0.82, -0.26, 0.3, 0.86].map((x, i) => <Flow front key={x} color={COLORS.air} r={0.035} speed={airSpeed} pts={[[x * 0.6, -0.2, -4], [x * 0.5, 0.2, -2.9], [x, 1.3, -2.3], [x, 2 + (i % 2) * 0.44, -2.2], [x, 2 + (i % 2) * 0.44, -1.6], [x, 2 + (i % 2) * 0.44, 1.7], [x, 2 + (i % 2) * 0.44, 3]]} />)
+      : [2.0, 2.44].map((y) => <Flow front key={y} color="#2b7fe0" r={0.04} speed={waterSpeed} pts={[[0.7, 2.2, -4], [0.7, 2.2, -2.4], [0.58, y, -1.6], [0.58, y, 1.5], [0.4, y, 1.86], [-0.4, y, 1.86], [-0.54, y, 1.5], [-0.54, y, -1.6], [-0.7, 2.2, -2.4], [-0.7, 2.2, -4]]} />)}
   </>;
 }
 /** Sleeve bearing: the shaft floats on an oil film drawn along by its rotation. */

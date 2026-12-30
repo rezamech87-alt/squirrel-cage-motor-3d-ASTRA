@@ -183,3 +183,4 @@ select { max-width: 100%; min-width: 0; text-overflow: ellipsis; } .row > .row, 
 @media (max-width: 900px) { .navrow { flex-wrap: wrap; } .navrow .nav { flex: 1 1 100%; position: static; } .tools { padding-left: 12px; flex-wrap: wrap; } }
 .pic { width: 100%; height: auto; display: block; } .pic text { font-family: var(--cond); fill: var(--ink); font-size: 14px; } .pic .s { font-size: 12.5px; fill: var(--ink2); }
 .scroll { overflow-x: auto; }
+.tools { color: var(--light); }
