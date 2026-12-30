@@ -59,14 +59,14 @@ export const slotFill = (k: number, n: number, r0: number, r1: number, wide: num
   const a = slotAngle(k, n), w = (wide * TAU) / n / 2; return [...arc(r0, a - w, a + w, 2), ...arc(r1, a + w, a - w, 2)];
 };
 /** Flat conductor bundle swept along a path; `hr` is the half height in radial direction. */
-export function strap(path: V3[], hw: number, hr: number) {
-  const c = new THREE.CatmullRomCurve3(path.map((p) => new THREE.Vector3(...p)), false, "catmullrom", 0.25), N = 22, K = 8;
+export function strap(path: V3[], hw: number, hr: number, form = false) {
+  const c = new THREE.CatmullRomCurve3(path.map((p) => new THREE.Vector3(...p)), false, "catmullrom", form ? 0.06 : 0.25), N = 22, K = 8, q = form ? 0.12 : 0.6;
   const pos: number[] = [], ind: number[] = [], T = new THREE.Vector3(), R = new THREE.Vector3(), B = new THREE.Vector3();
   for (let i = 0; i <= N; i++) {
     const p = c.getPointAt(i / N); c.getTangentAt(i / N, T);
     R.set(p.x, p.y, 0).normalize(); R.addScaledVector(T, -R.dot(T)).normalize(); B.crossVectors(R, T);
     for (let k = 0; k < K; k++) {
-      const a = ((k + 0.5) / K) * TAU, u = Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** 0.6 * hw, v = Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** 0.6 * hr;
+      const a = ((k + 0.5) / K) * TAU, u = Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** q * hw, v = Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** q * hr;
       pos.push(p.x + B.x * u + R.x * v, p.y + B.y * u + R.y * v, p.z + B.z * u + R.z * v);
     }
   }
@@ -75,12 +75,12 @@ export function strap(path: V3[], hw: number, hr: number) {
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ind); g.computeVertexNormals(); return g;
 }
 /** End turns of a two-layer winding, one geometry per phase: from the far layer of slot k to the near layer of slot k + pitch. */
-export function endTurns(w: Winding, rFar: number, rNear: number, z0: number, h: number, hr: number) {
+export function endTurns(w: Winding, rFar: number, rNear: number, z0: number, h: number, hr: number, form = false) {
   const by: THREE.BufferGeometry[][] = [[], [], []], half = (w.pitch / w.slots) * Math.PI, rm = (rFar + rNear) / 2;
   const slope = Math.atan2(h, half * rm), hw = Math.min(0.05, 0.47 * ((TAU * rm) / w.slots) * Math.sin(slope));
   for (let k = 0; k < w.slots; k++) for (const e of [1, -1]) {
     const a0 = slotAngle(k, w.slots), a1 = slotAngle(k + w.pitch, w.slots), P = (r: number, x: number, z: number): V3 => [...polar(r, a0 + (a1 - a0) * x), e * (z0 + z)];
-    by[w.side[k].phase].push(strap([P(rFar, 0, 0.003), P(rFar, 0, 0.05), P(rFar, 0.06, 0.1), P(rFar, 0.42, h * 0.9), P(rm, 0.5, h + 0.03), P(rNear, 0.58, h * 0.9), P(rNear, 0.94, 0.1), P(rNear, 1, 0.05), P(rNear, 1, 0.003)], hw, hr));
+    by[w.side[k].phase].push(strap([P(rFar, 0, 0.003), P(rFar, 0, 0.05), P(rFar, 0.06, 0.1), P(rFar, 0.42, h * 0.9), P(rm, 0.5, h + 0.03), P(rNear, 0.58, h * 0.9), P(rNear, 0.94, 0.1), P(rNear, 1, 0.05), P(rNear, 1, 0.003)], form ? hw * 0.82 : hw, hr, form));
   }
   return by.map(merge);
 }

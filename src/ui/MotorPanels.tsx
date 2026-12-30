@@ -1,30 +1,32 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
-import { COMPONENTS, GROUPS, available } from "../data/components";
+import { COMPONENTS, GROUPS } from "../data/components";
+import { POWERS, VARIANTS, VOLTS, Mount, VariantId, compat, valid, volt } from "../data/variants";
 import { VIEWS, ViewId } from "../data/views";
 import { L10n, num, t, tx, useLang } from "../i18n";
-import type { LoadKind } from "../sim/engine";
-import { POLES } from "../sim/machine";
-import { Options, configure, engine, focusPart, run, set, setView, useUI, visible } from "../store";
+import { Starter, maxFrequency, ydAllowed } from "../sim/engine";
+import type { LoadKind } from "../sim/loads";
+import { CageKind, POLES } from "../sim/machine";
+import { Options, configure, engine, focusPart, parts as listParts, run, set, setVariant, setView, useUI, visible } from "../store";
 import { Check, KV, Seg, Slider, Tabs } from "./kit";
+import { go } from "./nav";
 
-const BUTTON = { exterior: ["Motor", "Motor"], long: ["Section", "Schnitt"], trans: ["Cross-section", "Querschnitt"], field: ["Field", "Feld"], exploded: ["Exploded", "Explosion"] } as const;
+const BUTTON = { exterior: ["Motor", "Motor"], long: ["Section", "Schnitt"], trans: ["Cross-section", "Querschnitt"], exploded: ["Exploded", "Explosion"], rotorparts: ["Rotor parts", "Rotorteile"], torque: ["Torque", "Drehmoment"] } as const;
 export function ViewBar() {
-  useLang(); useUI((s) => s.revision); const view = useUI((s) => s.view);
-  const ids = (Object.keys(VIEWS) as ViewId[]).filter((v) => v !== "sliprings" || engine.cfg.type === "slipring");
+  useLang(); const view = useUI((s) => s.view);
   return (
     <div className="overlay">
-      <select aria-label={t("View", "Ansicht")} value={view} onChange={(e) => setView(e.target.value as ViewId)}>{ids.map((v) => <option key={v} value={v}>{tx(VIEWS[v].name)}</option>)}</select>
-      {(["exterior", "long", "trans", "field", "exploded"] as const).map((v) => <button key={v} type="button" className="btn" aria-pressed={view === v} onClick={() => setView(v)}>{t(BUTTON[v][0], BUTTON[v][1])}</button>)}
+      <select aria-label={t("View", "Ansicht")} value={view} onChange={(e) => setView(e.target.value as ViewId)}>{(Object.keys(VIEWS) as ViewId[]).map((v) => <option key={v} value={v}>{tx(VIEWS[v].name)}</option>)}</select>
+      {(Object.keys(BUTTON) as (keyof typeof BUTTON)[]).map((v) => <button key={v} type="button" className="btn wide-only" aria-pressed={view === v} onClick={() => setView(v)}>{t(BUTTON[v][0], BUTTON[v][1])}</button>)}
     </div>
   );
 }
 export function Left() {
-  useLang(); const [tab, setTab] = useState<"run" | "parts">("run");
+  useLang(); const [tab, setTab] = useState<"run" | "config" | "parts">("run");
   return (
     <aside className="side left stack">
-      <Tabs label={t("Motor panel", "Motorbereich")} value={tab} onChange={setTab} options={[["run", t("Operate", "Bedienen")], ["parts", t("Parts", "Teile")]]} />
-      {tab === "run" ? <Operate /> : <Parts />}
+      <Tabs label={t("Motor panel", "Motorbereich")} value={tab} onChange={setTab} options={[["run", t("Operate", "Bedienen")], ["config", t("Configure", "Einrichten")], ["parts", t("Parts", "Teile")]]} />
+      {tab === "run" ? <Operate /> : tab === "config" ? <Configure /> : <Parts />}
     </aside>
   );
 }
@@ -37,67 +39,83 @@ const MESSAGE: Record<string, L10n & { tone: string }> = {
   stalled: { tone: "bad", en: "The load is stronger than the motor. The rotor stands still or crawls while a very high current flows. Within seconds this overheats a real motor.", de: "Die Last ist stärker als der Motor. Der Rotor steht oder schleicht, während ein sehr hoher Strom fließt. Das überhitzt einen echten Motor in Sekunden." },
   held: { tone: "bad", en: "Locked rotor: the field passes the bars at full speed, like a transformer with a short-circuited secondary side.", de: "Blockierter Rotor: Das Feld läuft mit voller Drehzahl an den Stäben vorbei, wie bei einem Transformator mit kurzgeschlossener Sekundärseite." },
   generating: { tone: "good", en: "The load drives the rotor faster than the field. Slip is negative and power flows back into the supply.", de: "Die Last treibt den Rotor schneller als das Feld. Der Schlupf ist negativ, Leistung fließt ins Netz zurück." },
-  tripped: { tone: "bad", en: "The pulling load was stronger than the braking torque. The simulator stopped the motor at its maximum permissible speed.", de: "Die ziehende Last war stärker als das Bremsmoment. Der Simulator hat den Motor bei der höchstzulässigen Drehzahl gestoppt." },
+  tripped: { tone: "bad", en: "The simulator switched the motor off because a limit was reached. Look at the alarm for the reason.", de: "Der Simulator hat den Motor abgeschaltet, weil eine Grenze erreicht wurde. Der Alarm nennt den Grund." },
 };
 export const StatusBox = () => { useUI((s) => s.tick >> 1); useLang(); const m = MESSAGE[engine.status]; return <p className="statusbox" data-tone={m.tone}>{tx(m)}</p>; };
 export function StartStop() {
   useUI((s) => s.tick >> 1); useLang();
   return <div className="row"><button type="button" className="btn primary" disabled={engine.on} onClick={() => run((e) => e.start())}>{t("Start", "Start")}</button><button type="button" className="btn" disabled={!engine.on} onClick={() => run((e) => e.stop())}>{t("Stop", "Stopp")}</button><Check label={t("Hold the rotor", "Rotor festhalten")} on={engine.held} onChange={(v) => run((e) => e.hold(v))} /></div>;
 }
+export const LOAD_NAMES: Record<LoadKind, L10n> = {
+  pump: { en: "Centrifugal pump", de: "Kreiselpumpe" }, fan: { en: "Fan with heavy impeller", de: "Lüfter mit schwerem Laufrad" }, conveyor: { en: "Belt conveyor", de: "Förderband" }, crusher: { en: "Crusher", de: "Brecher" }, mixer: { en: "Mixer", de: "Mischer" },
+  compressor: { en: "Compressor", de: "Verdichter" }, hoist: { en: "Hoist, lifting", de: "Hubwerk, heben" }, winder: { en: "Winder (constant power)", de: "Wickler (konstante Leistung)" }, overhauling: { en: "Load that pulls the shaft", de: "Last, die die Welle zieht" },
+};
+export const Select = <T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: [T, string, boolean?][]; onChange: (v: T) => void }) => (
+  <label className="pick"><span className="note">{label}</span><select value={value} onChange={(e) => onChange(options.find((o) => String(o[0]) === e.target.value)![0])}>{options.map(([v, n, off]) => <option key={v} value={v} disabled={off}>{n}</option>)}</select></label>
+);
 export function LoadControls() {
   useUI((s) => s.revision); useLang(); const adv = useUI((s) => s.level === "advanced"), c = engine.cfg;
   return (
     <>
-      <label className="stack" style={{ display: "block" }}><span className="note">{t("Driven load", "Arbeitsmaschine")}</span><br />
-        <select value={c.load} onChange={(e) => configure({ load: e.target.value as LoadKind })}>
-          <option value="fan">{t("Fan or pump (rises with speed)", "Lüfter oder Pumpe (steigt mit Drehzahl)")}</option>
-          <option value="constant">{t("Conveyor (constant torque)", "Förderband (konstantes Moment)")}</option>
-          {(adv || c.load === "overhauling") && <option value="overhauling">{t("Lowering load (pulls the shaft)", "Senkende Last (zieht die Welle)")}</option>}
-        </select></label>
+      <Select label={t("Driven load", "Arbeitsmaschine")} value={c.load} onChange={(load) => configure({ load })} options={(Object.keys(LOAD_NAMES) as LoadKind[]).filter((k) => adv || k !== "overhauling" || c.load === k).map((k) => [k, tx(LOAD_NAMES[k])])} />
       <Slider label={t("Load torque", "Lastmoment")} unit="%" value={Math.round(c.level * 100)} min={0} max={adv ? 400 : 200} step={5} onChange={(v) => configure({ level: v / 100 })} />
     </>
   );
 }
 export const PolePicker = () => { useUI((s) => s.revision); useLang(); return <div><span className="note">{t("Number of poles", "Polzahl")} ({t("pole pairs", "Polpaare")}: {engine.cfg.poles / 2})</span><br /><Seg label={t("Number of poles", "Polzahl")} value={engine.cfg.poles} onChange={(p) => configure({ poles: p })} options={POLES.map((p) => [p as number, p])} /></div>; };
-export function RotorResistance() {
-  useUI((s) => s.revision); useUI((s) => s.tick >> 1); useLang(); const c = engine.cfg;
-  if (c.type !== "slipring") return null;
-  return (
-    <>
-      <Slider label={t("External rotor resistance", "Externer Rotorwiderstand")} unit="× R2" value={c.rExt} min={0} max={12} step={0.5} onChange={(v) => configure({ rExt: v })} />
-      <Check label={t("Take it out in steps while starting", "Beim Hochlauf stufenweise abschalten")} on={c.autoR} onChange={(v) => configure({ autoR: v })} />
-      <p className="note">{t("Active now", "Jetzt wirksam")}: {num(engine.rExt / engine.machine.r2Run, 1)} × R2</p>
-    </>
-  );
+export const STARTERS: Record<Starter, L10n> = { dol: { en: "Direct-on-line", de: "Direktstart" }, yd: { en: "Star-delta", de: "Stern-Dreieck" }, soft: { en: "Soft starter", de: "Softstarter" }, vfd: { en: "Frequency converter", de: "Frequenzumrichter" } };
+export const StarterPicker = () => { useUI((s) => s.revision); useLang(); return <Select label={t("Starting method", "Startverfahren")} value={engine.cfg.starter} onChange={(starter) => configure({ starter })} options={(Object.keys(STARTERS) as Starter[]).map((k) => [k, tx(STARTERS[k]) + (k === "yd" && !ydAllowed(engine.cfg) ? " " + t("(low voltage only)", "(nur Niederspannung)") : ""), k === "yd" && !ydAllowed(engine.cfg)])} />; };
+export function SupplyControls() {
+  useUI((s) => s.revision); useLang(); const c = engine.cfg;
+  return c.starter === "vfd" ? <Slider label={t("Converter frequency", "Umrichterfrequenz")} unit="Hz" value={c.f} min={5} max={maxFrequency(engine.machine)} onChange={(f) => configure({ f })} />
+    : <div><span className="note">{t("Grid frequency", "Netzfrequenz")}</span><br /><Seg label={t("Grid frequency", "Netzfrequenz")} value={c.mains} onChange={(mains) => configure({ mains })} options={[[50, "50 Hz"], [60, "60 Hz"]]} /></div>;
 }
 function Operate() {
-  useUI((s) => s.revision); const adv = useUI((s) => s.level === "advanced"), c = engine.cfg;
+  useUI((s) => s.revision); const adv = useUI((s) => s.level === "advanced"), heat = useUI((s) => s.heat), c = engine.cfg;
   return (
     <div className="stack">
       <StartStop /><StatusBox />
-      <LoadControls /><RotorResistance />
-      <div className="sec stack">
-        <Slider label={t("Supply frequency", "Netzfrequenz")} unit="Hz" value={c.f} min={5} max={87} onChange={(f) => configure({ f })} />
-        <p className="note">{t("An ideal sine supply. Voltage follows the frequency up to 50 Hz and then stays at 400 V.", "Ein ideales Sinusnetz. Die Spannung folgt der Frequenz bis 50 Hz und bleibt dann bei 400 V.")}</p>
-        <PolePicker />
-      </div>
-      {adv && <div className="sec stack">
-        <Slider label={t("Voltage", "Spannung")} unit="%" value={Math.round(c.voltage * 100)} min={50} max={110} onChange={(v) => configure({ voltage: v / 100 })} />
-        <Slider label={t("Load inertia (× rotor)", "Lastträgheit (× Rotor)")} value={c.inertia} min={0} max={60} onChange={(v) => configure({ inertia: v })} />
-      </div>}
-      <div className="sec"><Readings /></div>
+      <StarterPicker /><SupplyControls /><LoadControls />
+      {adv && <Slider label={t("Load inertia", "Lastträgheit")} unit="×" value={c.inertia} min={0} max={5} step={0.1} onChange={(v) => configure({ inertia: v })} />}
+      <Select label={t("Heating runs faster than time", "Erwärmung läuft schneller als die Zeit")} value={heat} onChange={(v) => set({ heat: v })} options={[1, 60, 600].map((v) => [v, v === 1 ? t("real time", "Echtzeit") : num(v) + " ×"])} />
+      <button type="button" className="btn" onClick={() => { run((e) => { e.configure({ fault: null }); e.reset(); }); set({ playing: true }); }}>{t("Reset", "Zurücksetzen")}</button>
+      {c.fault && <button type="button" className="btn warn" aria-pressed onClick={() => configure({ fault: null })}>{t("Remove the simulated fault", "Simulierten Fehler entfernen")}</button>}
+    </div>
+  );
+}
+export const CAGES: Record<CageKind, L10n> = { aluminium: { en: "Cast aluminium", de: "Aluminium, gegossen" }, copper: { en: "Copper bars", de: "Kupferstäbe" }, deepbar: { en: "Deep bars", de: "Hochstäbe" }, double: { en: "Double cage", de: "Doppelkäfig" } };
+export function VariantPicker() {
+  useUI((s) => s.revision); useLang(); const v = useUI((s) => s.variant);
+  return <Select label={t("Motor type", "Motorart")} value={v} onChange={(x) => setVariant(x)} options={(Object.keys(VARIANTS) as VariantId[]).map((k) => [k, k + ": " + tx(VARIANTS[k].name)])} />;
+}
+function Configure() {
+  useUI((s) => s.revision); useLang(); const v = useUI((s) => s.variant), mount = useUI((s) => s.mount), c = engine.cfg, V = VARIANTS[v], issues = compat(v, c, mount);
+  const near = (u: number) => POWERS.filter((k) => valid(v, u, k)).sort((a, b) => Math.abs(a - c.pn / 1000) - Math.abs(b - c.pn / 1000))[0];
+  return (
+    <div className="stack">
+      <VariantPicker />
+      <Select label={t("Rated voltage", "Bemessungsspannung")} value={c.un} onChange={(un) => configure({ un, pn: near(un) * 1000 })} options={VOLTS.map((u) => [u, volt(u).replace(".", t(".", ",")), !V.volts.includes(u)])} />
+      <Select label={t("Rated power", "Bemessungsleistung")} value={c.pn / 1000} onChange={(k) => configure({ pn: k * 1000 })} options={POWERS.map((k) => [k, num(k, k % 1 ? 1 : 0) + " kW", !valid(v, c.un, k)])} />
+      <PolePicker />
+      <Select label={t("Rotor cage", "Rotorkäfig")} value={c.cage} onChange={(cage) => configure({ cage })} options={(Object.keys(CAGES) as CageKind[]).map((k) => [k, tx(CAGES[k])])} />
+      <Select label={t("Mounting", "Bauform")} value={mount} onChange={(m) => { set({ mount: m }); setView("exterior"); }} options={(["B3", "B5", "B35", "V1"] as Mount[]).map((m) => [m, "IM " + m, !V.mounts.includes(m)])} />
+      <StarterPicker />
+      <KV rows={[[t("Cooling", "Kühlung"), V.ic], [t("Protection", "Schutzart"), V.ip]]} />
+      {issues.map((i) => <p key={i.text.en} className={i.hard ? "errbox" : "warnbox"}>{tx(i.text)}</p>)}
+      <p className="note">{t("Greyed-out values do not fit this construction. The rules are simplified for teaching and are no product range. The 3D model keeps one size.", "Graue Werte passen nicht zu dieser Bauweise. Die Regeln sind für das Lernen vereinfacht und kein Lieferprogramm. Das 3D-Modell behält eine Größe.")}</p>
+      <button type="button" className="btn" onClick={() => go("nameplate")}>{t("Open the nameplate", "Typenschild öffnen")}</button>
     </div>
   );
 }
 export function Readings() {
-  useUI((s) => s.tick >> 1); useLang(); const adv = useUI((s) => s.level === "advanced"), o = engine.op, m = engine.machine;
+  useUI((s) => s.tick >> 1); useLang(); const adv = useUI((s) => s.level === "advanced"), o = engine.op, m = engine.machine, T = engine.thermal;
   return <KV rows={[
-    [t("Rated power", "Bemessungsleistung"), num(m.pn / 1000, 1) + " kW"], [t("Rated speed", "Bemessungsdrehzahl"), num(m.rated.n) + " " + t("rpm", "1/min")], [t("Rated current", "Bemessungsstrom"), num(m.rated.i1, 1) + " A"], [t("Rated torque", "Bemessungsmoment"), num(m.tn) + " N·m"],
-    [t("Power factor", "Leistungsfaktor"), engine.on ? num(o.pf, 2) : "–"], [t("Efficiency", "Wirkungsgrad"), engine.on && o.pin > 0 && engine.power.load > 50 ? num((100 * engine.power.load) / o.pin, 1) + " %" : "–"],
-    adv && [t("Rotor frequency", "Rotorfrequenz"), num(o.f2, 1) + " Hz"], adv && [t("Reactive power", "Blindleistung"), num(o.q / 1000, 1) + " kvar"], adv && [t("Apparent power", "Scheinleistung"), num(o.sva / 1000, 1) + " kVA"], adv && [t("Rotor current (referred)", "Rotorstrom (bezogen)"), num(o.i2, 1) + " A"],
+    [t("Rated power", "Bemessungsleistung"), num(m.pn / 1000, m.pn % 1000 ? 1 : 0) + " kW"], [t("Rated voltage", "Bemessungsspannung"), num(m.un) + " V"], [t("Rated speed", "Bemessungsdrehzahl"), num(m.rated.n) + " " + t("rpm", "1/min")], [t("Rated current", "Bemessungsstrom"), num(m.rated.i1, 1) + " A"], [t("Rated torque", "Bemessungsmoment"), num(m.tn) + " N·m"],
+    [t("Power factor now", "Leistungsfaktor jetzt"), engine.on ? num(o.pf, 2) : "–"], [t("Efficiency now", "Wirkungsgrad jetzt"), engine.on && engine.efficiency ? num(100 * engine.efficiency, 1) + " %" : "–"], [t("Winding", "Wicklung"), num(T.wind) + " °C"], [t("Bearing", "Lager"), num(T.bearing) + " °C"],
+    adv && [t("Rotor frequency", "Rotorfrequenz"), num(o.f2, 2) + " Hz"], adv && [t("Reactive power", "Blindleistung"), num(o.q / 1000, 1) + " kvar"], adv && [t("Apparent power", "Scheinleistung"), num(o.sva / 1000, 1) + " kVA"], adv && [t("Rotor current (referred)", "Rotorstrom (bezogen)"), num(o.i2, 1) + " A"],
   ]} />;
 }
-const useParts = () => { useUI((s) => s.revision); const o = useUI((s) => s.options); return available(engine.cfg.type, o as unknown as Record<string, boolean>); };
+const useParts = () => { useUI((s) => s.revision); return listParts(useUI()); };
 function Parts() {
   const s = useUI(), list = useParts(), [q, setQ] = useState("");
   const toggle = (id: string) => set((u) => (u.only ? { only: u.only.includes(id) ? u.only.filter((x) => x !== id) : [...u.only, id] } : { hidden: u.hidden.includes(id) ? u.hidden.filter((x) => x !== id) : [...u.hidden, id] }));
@@ -121,8 +139,8 @@ function Parts() {
 }
 export function Right() {
   const s = useUI(), c = s.selected ? COMPONENTS[s.selected] : null, id = s.selected, adv = s.level === "advanced";
-  const only = !!id && s.only?.length === 1 && s.only[0] === id, slip = engine.cfg.type === "slipring";
-  const opts: [keyof Options, string][] = [["flange", t("Mounting flange", "Befestigungsflansch")], ...(slip ? [] : [["encoder", t("Encoder", "Drehgeber")] as [keyof Options, string]]), ["heater", t("Space heater", "Stillstandsheizung")], ["insulated", t("Insulated bearing", "Isoliertes Lager")], ["grease", t("Grease connections", "Schmieranschlüsse")]];
+  const only = !!id && s.only?.length === 1 && s.only[0] === id;
+  const opts: [keyof Options, string][] = [["encoder", t("Encoder", "Drehgeber")], ["heater", t("Space heater", "Stillstandsheizung")], ["insulated", t("Insulated bearing", "Isoliertes Lager")], ["groundBrush", t("Shaft grounding brush", "Wellenerdungsbürste")], ["grease", t("Grease connections", "Schmieranschlüsse")], ["skew", t("Skewed rotor bars", "Geschrägte Rotorstäbe")]];
   return (
     <aside className="side right stack">
       {c && id ? (
@@ -148,8 +166,10 @@ export function Right() {
           <Check label={t("Cut the rotor too", "Rotor mitschneiden")} on={s.section.rotor} onChange={(rotor) => set({ section: { ...s.section, rotor } })} />
         </>}
         <Check label={t("Labels", "Beschriftung")} on={s.labels} onChange={(labels) => set({ labels })} />
-        <Check label={t("Cooling air", "Kühlluft")} on={s.air} onChange={(air) => set({ air })} />
+        <Check label={t("Coolant flow", "Kühlströmung")} on={s.air} onChange={(air) => set({ air })} />
+        <Check label={t("Colour the three phases", "Drei Phasen einfärben")} on={s.phases} onChange={(phases) => set({ phases })} />
       </section>
+      <section className="sec stack"><h2>{t("Motor data", "Motordaten")}</h2><Readings /></section>
       <section className="stack sec"><h2>{t("Options", "Optionen")}</h2><div>{opts.map(([k, n]) => <Check key={k} label={n} on={s.options[k]} onChange={(v) => set((u) => ({ options: { ...u.options, [k]: v } }))} />)}</div></section>
       <Check label={t("Simpler graphics for slow computers", "Einfachere Grafik für langsame Rechner")} on={s.quality === "low"} onChange={(v) => set({ quality: v ? "low" : "high" })} />
     </aside>

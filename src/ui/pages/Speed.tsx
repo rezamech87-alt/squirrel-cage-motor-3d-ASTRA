@@ -3,6 +3,7 @@ import { CartesianGrid, Line, LineChart, ReferenceDot, ResponsiveContainer, XAxi
 import { num, rpm, t } from "../../i18n";
 import { polesFor } from "../../sim/electric";
 import { POLES, syncSpeed } from "../../sim/machine";
+import { maxFrequency } from "../../sim/engine";
 import { configure, engine, useUI } from "../../store";
 import { Formula, PageHead, Seg, Slider } from "../kit";
 
@@ -14,7 +15,7 @@ export function SpeedPage() {
   const data = Array.from({ length: 11 }, (_, i) => ({ f: i * 10, ...Object.fromEntries(POLES.map((q) => ["p" + q, syncSpeed(i * 10, q)])) }));
   const max = m.nMax, bars: [string, number, string, string][] = [
     [t("Synchronous speed", "Synchrondrehzahl"), engine.ns, "#0b6a80", t("Speed of the magnetic field. Set only by frequency and pole number.", "Drehzahl des Magnetfelds. Nur durch Frequenz und Polzahl bestimmt.")],
-    [t("Rated shaft speed", "Bemessungsdrehzahl"), m.rated.n, "#2b9a5b", t("Speed at rated load, 50 Hz and 400 V. Printed on the nameplate.", "Drehzahl bei Bemessungslast, 50 Hz und 400 V. Steht auf dem Typenschild.")],
+    [t("Rated shaft speed", "Bemessungsdrehzahl"), m.rated.n, "#2b9a5b", t("Speed at rated load, 50 Hz and rated voltage. Printed on the nameplate.", "Drehzahl bei Bemessungslast, 50 Hz und Bemessungsspannung. Steht auf dem Typenschild.")],
     [t("Actual shaft speed", "Aktuelle Wellendrehzahl"), engine.n, "#d9691a", t("What the shaft does right now. It changes with the load.", "Was die Welle gerade macht. Sie ändert sich mit der Last.")],
     [t("Maximum permissible speed", "Höchstzulässige Drehzahl"), max, "#81909a", t("Mechanical limit from rotor strength, bearings and balance. Never derive it from the frequency. Fictional value here.", "Mechanische Grenze durch Rotorfestigkeit, Lager und Wuchtung. Nie aus der Frequenz ableiten. Hier ein fiktiver Wert.")],
   ];
@@ -27,8 +28,8 @@ export function SpeedPage() {
           <div><span className="note">{t("Number of poles", "Polzahl")}</span><br /><Seg label={t("Number of poles in the calculator", "Polzahl im Rechner")} value={p} onChange={setP} options={POLES.map((x) => [x as number, x])} /></div>
           <Formula>n<sub>s</sub> = 120 · {num(f)} / {p} = <strong data-testid="ns">{num(ns)}</strong> {rpm()}</Formula>
           <p className="note">{t("With pole pairs instead of poles", "Mit Polpaaren statt Polen")}: n<sub>s</sub> = 60 · f / {p / 2}</p>
-          <div className="row">{[50, 60].map((x) => <button key={x} type="button" className="btn" aria-pressed={f === x} onClick={() => setF(x)}>{x} Hz</button>)}<button type="button" className="btn primary" disabled={f > 87} onClick={() => configure({ f, poles: p })}>{t("Apply to the motor", "Auf den Motor anwenden")}</button></div>
-          {f > 87 && <p className="note">{t("The training motor accepts up to 87 Hz.", "Der Schulungsmotor erlaubt höchstens 87 Hz.")}</p>}
+          <div className="row">{[50, 60].map((x) => <button key={x} type="button" className="btn" aria-pressed={f === x} onClick={() => setF(x)}>{x} Hz</button>)}<button type="button" className="btn primary" disabled={f > maxFrequency(engine.machine)} onClick={() => configure({ poles: p, starter: "vfd", f })}>{t("Apply with a converter", "Mit Umrichter anwenden")}</button></div>
+          {f > maxFrequency(engine.machine) && <p className="note">{t("Highest frequency for the current motor", "Höchste Frequenz für den aktuellen Motor")}: {maxFrequency(engine.machine)} Hz</p>}
           <table><thead><tr><th>{t("Poles", "Pole")}</th>{f !== 50 && f !== 60 && <th className="n">{num(f)} Hz</th>}<th className="n">50 Hz</th><th className="n">60 Hz</th></tr></thead><tbody>{POLES.map((x) => <tr key={x} style={x === p ? { background: "var(--accentbg)" } : undefined}><td>&nbsp;{x}</td>{f !== 50 && f !== 60 && <td className="n">{num(syncSpeed(f, x))}</td>}<td className="n">{num(syncSpeed(50, x))}</td><td className="n">{num(syncSpeed(60, x))}</td></tr>)}</tbody></table>
         </section>
         <section className="stack"><h2>{t("Field speed over frequency", "Felddrehzahl über der Frequenz")}</h2>
@@ -38,7 +39,7 @@ export function SpeedPage() {
             <ReferenceDot x={f} y={ns} r={7} fill={C[POLES.indexOf(p as 2)]} stroke="#fff" strokeWidth={2} /></LineChart></ResponsiveContainer></div>
         </section>
       </div>
-      <section className="stack sec" style={{ marginTop: 24 }}><h2>{t("Four speeds that are often mixed up", "Vier Drehzahlen, die oft verwechselt werden")}</h2><p className="note">{t("Live values of the motor in this simulator", "Aktuelle Werte des Motors in diesem Simulator")} ({engine.cfg.poles} {t("poles", "Pole")}, {num(engine.cfg.f)} Hz).</p>
+      <section className="stack sec" style={{ marginTop: 24 }}><h2>{t("Four speeds that are often mixed up", "Vier Drehzahlen, die oft verwechselt werden")}</h2><p className="note">{t("Live values of the motor in this simulator", "Aktuelle Werte des Motors in diesem Simulator")} ({engine.cfg.poles} {t("poles", "Pole")}, {num(engine.f)} Hz).</p>
         <div className="stack">{bars.map(([n, v, c, d]) => <div key={n}><div className="row" style={{ justifyContent: "space-between" }}><strong>{n}</strong><span style={{ fontFamily: "var(--cond)", fontWeight: 600 }}>{num(v)} {rpm()}</span></div><div className="bar"><i style={{ width: Math.min(100, (v / Math.max(max, engine.ns)) * 100) + "%", background: c }} /></div><span className="note">{d}</span></div>)}</div>
         {engine.ns > max && <p className="warnbox">{t("At this frequency the field turns faster than the rotor is allowed to. The simulator stops the motor before that happens.", "Bei dieser Frequenz dreht das Feld schneller, als der Rotor darf. Der Simulator stoppt den Motor vorher.")}</p>}
       </section>

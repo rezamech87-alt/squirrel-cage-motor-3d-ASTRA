@@ -6,7 +6,7 @@ import { TAU } from "../sim/machine";
 import { ROTOR_BARS, STATOR_SLOTS, fieldHarmonic, makeWinding, slotCurrent } from "../sim/winding";
 import { engine, shown, useUI } from "../store";
 import { Tag } from "./bits";
-import { BORE, CORE_RO, GAP, ROTOR_SLOTS_WOUND, SLOT_D } from "./dims";
+import { BORE, CORE_RO, GAP, SLOT_D } from "./dims";
 import { fieldLines, polar, slotAngle } from "./geo";
 import { COLORS, useGeo } from "./mats";
 
@@ -42,7 +42,7 @@ const ARROW = (() => new THREE.ShapeGeometry(new THREE.Shape([[0, -0.1], [0.62, 
  * Conceptual field picture in the cut plane. The slot currents come from the winding layout, the field axis from their
  * harmonic analysis, the lines from the analytic field between two smooth iron cylinders.
  */
-export function FieldOverlay({ poles, slipring }: { poles: number; slipring: boolean }) {
+export function FieldOverlay({ poles }: { poles: number }) {
   const pp = poles / 2, S = STATOR_SLOTS[poles], w = useMemo(() => makeWinding(S, poles), [S, poles]), r = BORE[poles], d = SLOT_D[poles], rg = r - GAP / 2;
   const s = useUI(), lang = s.lang; void lang;
   const spin = useRef<THREE.Group>(null), arrows = useRef<THREE.InstancedMesh>(null), forces = useRef<THREE.InstancedMesh>(null);
@@ -51,7 +51,7 @@ export function FieldOverlay({ poles, slipring }: { poles: number; slipring: boo
   /** Field axis (an outward peak, that is a south pole of the stator) at zero phase angle, in clockwise slot direction. */
   const a0 = useMemo(() => fieldHarmonic(w, 0, pp).angle + Math.PI / pp, [w, pp]); // slots run clockwise here, which mirrors the sign
   const wt = () => shown.field * pp, axis = () => -(a0 + shown.field);
-  const NB = slipring ? ROTOR_SLOTS_WOUND[poles] : ROTOR_BARS[poles], rBar = r - GAP - (slipring ? 0.1 : 0.11);
+  const NB = ROTOR_BARS[poles], rBar = r - GAP - 0.11;
   const strength = () => (engine.on ? Math.min(1.1, engine.op.flux) : 0);
   /**
    * Rotor current from motion through the field, lagging by the rotor impedance angle. With clockwise rotation and

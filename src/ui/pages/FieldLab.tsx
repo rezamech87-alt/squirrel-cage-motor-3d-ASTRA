@@ -1,9 +1,9 @@
 import { num, rpm, t } from "../../i18n";
 import { phaseCurrent, Phase } from "../../sim/winding";
 import { TAU } from "../../sim/machine";
-import { configure, engine, set, shown, useUI } from "../../store";
-import { Check, Formula, KV, Slider } from "../kit";
-import { LoadControls, PolePicker, RotorResistance, StartStop, StatusBox } from "../MotorPanels";
+import { engine, set, shown, useUI } from "../../store";
+import { Check, Formula, KV } from "../kit";
+import { LoadControls, PolePicker, StartStop, StatusBox, StarterPicker, SupplyControls } from "../MotorPanels";
 import { useEffect, useRef } from "react";
 
 const COL = ["var(--phu)", "var(--phv)", "var(--phw)"], W = 460, HH = 60;
@@ -38,12 +38,12 @@ export function FieldLab() {
       <StartStop />
       <PolePicker />
       <p className="note">{t(`${c.poles} poles are ${pp} north and ${pp} south poles, so ${pp} pole ${pp > 1 ? "pairs" : "pair"}. After one full period of the current the field has moved on by one pole pair, here ${num(360 / pp)} degrees.`, `${c.poles} Pole sind ${pp} Nord- und ${pp} Südpole, also ${pp} ${pp > 1 ? "Polpaare" : "Polpaar"}. Nach einer vollen Periode des Stroms ist das Feld um ein Polpaar weiter, hier ${num(360 / pp)} Grad.`)}</p>
-      <Slider label={t("Supply frequency", "Netzfrequenz")} unit="Hz" value={c.f} min={5} max={87} onChange={(f) => configure({ f })} />
-      <Formula>n<sub>s</sub> = 120 · f / p = 120 · {num(c.f)} / {c.poles} = {num(engine.ns)} {rpm()}</Formula>
+      <StarterPicker /><SupplyControls />
+      <Formula>n<sub>s</sub> = 120 · f / p = 120 · {num(engine.f)} / {c.poles} = {num(engine.ns)} {rpm()}</Formula>
       <div className="sec stack"><h2>{t("Why the rotor follows, but never catches up", "Warum der Rotor folgt, aber nie einholt")}</h2>
         <p>{t("The field sweeps past the rotor bars and induces currents in them. These currents are pushed along by the field. If the rotor were as fast as the field, nothing would sweep past the bars: no current, no torque.", "Das Feld streicht an den Rotorstäben vorbei und induziert Ströme. Diese Ströme werden vom Feld mitgezogen. Wäre der Rotor so schnell wie das Feld, würde nichts mehr an den Stäben vorbeistreichen: kein Strom, kein Drehmoment.")}</p>
         <KV rows={[[t("Field speed", "Felddrehzahl"), num(o.ns) + " " + rpm()], [t("Rotor speed", "Rotordrehzahl"), num(engine.n) + " " + rpm()], [t("Difference (slip speed)", "Differenz (Schlupfdrehzahl)"), num(o.ns - engine.n) + " " + rpm()], [t("Slip", "Schlupf"), engine.on ? num(o.s * 100, 1) + " %" : "–"], [t("Frequency in the rotor", "Frequenz im Rotor"), num(o.f2, 1) + " Hz"]]} />
-        <LoadControls /><RotorResistance /><StatusBox />
+        <LoadControls /><StatusBox />
       </div>
       <div className="sec"><h2>{t("Show", "Anzeigen")}</h2>
         <Check label={t("Field lines", "Feldlinien")} on={s.fieldLines} onChange={(v) => set({ fieldLines: v })} />

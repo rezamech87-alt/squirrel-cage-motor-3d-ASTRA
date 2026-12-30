@@ -4,7 +4,9 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { OrbitControls as Controls } from "three-stdlib";
 import { VIEWS } from "../data/views";
-import { engine, set, setView, shown, ui, useUI } from "../store";
+import { VARIANTS } from "../data/variants";
+import { configure, engine, set, setVariant, setView, shown, ui, useUI } from "../store";
+import { go } from "../ui/nav";
 import { H } from "./dims";
 import { MaterialSync, registry, sectionPlane } from "./mats";
 import { Motor } from "./Motor";
@@ -14,7 +16,8 @@ function CameraRig() {
   const anim = useRef<{ t: number; p0: THREE.Vector3; q0: THREE.Vector3; p1: THREE.Vector3; q1: THREE.Vector3 } | null>(null), first = useRef(true);
   useEffect(() => {
     const c = controls as unknown as Controls | null; if (!c) return;
-    const u = ui(), v = VIEWS[u.view], p1 = new THREE.Vector3(...v.pos), q1 = new THREE.Vector3(...v.at3), o = u.focus ? registry.get(u.focus) : null;
+    const u = ui(), v = VIEWS[u.view], p1 = new THREE.Vector3(...v.pos), q1 = new THREE.Vector3(...v.at3), tall = VARIANTS[u.variant].body === "modular" && ["exterior", "transparent", "long", "trans", "cooling", "exploded", "terminal"].includes(u.view), o = u.focus ? registry.get(u.focus) : null;
+    if (tall) { p1.sub(q1).multiplyScalar(1.3); q1.y += 0.75; p1.add(q1); }
     if (o) {
       o.updateWorldMatrix(true, true);
       const s = new THREE.Box3().setFromObject(o).getBoundingSphere(new THREE.Sphere());
@@ -50,7 +53,7 @@ function Section() {
 }
 export default function Viewport({ active }: { active: boolean }) {
   const q = useUI((s) => s.quality);
-  useEffect(() => { if (new URLSearchParams(location.search).has("debug")) Object.assign(window, { __ema: { engine, ui, set, setView, shown, registry } }); }, []);
+  useEffect(() => { if (new URLSearchParams(location.search).has("debug")) Object.assign(window, { __ema: { engine, ui, set, setView, setVariant, go, configure, shown, registry } }); }, []);
   return (
     <Canvas frameloop={active ? "always" : "never"} shadows={q === "high" ? "percentage" : false} dpr={q === "high" ? [1, 2] : 1} camera={{ fov: 32, near: 0.1, far: 120, position: VIEWS.exterior.pos }}
       gl={{ antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: true }}

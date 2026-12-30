@@ -48,11 +48,17 @@ export class Engine {
     const F = this.cfg.fault, k = F === "undervoltage" ? 0.75 : 1;
     return { u: this.uOut * k, f: this.f, neg: F === "imbalance" ? 0.05 : F === "turnFault" ? 0.03 : 0, open: F === "phaseLoss" && this.cfg.starter !== "vfd" };
   }
+  /** Supply that the torque-speed curve on screen belongs to: the voltage and frequency present right now, or the full values when off. */
+  get curveSupply(): Supply {
+    const c = this.cfg, un = this.machine.un;
+    if (c.starter === "vfd") { const f = this.on ? Math.max(3, this.fOut) : c.f; return { u: this.on ? this.uOut : un * Math.min(1, f / FN), f }; }
+    return { u: this.on ? this.uOut : un, f: c.mains };
+  }
   /** Highest voltage-frequency characteristic: proportional up to the base frequency, then constant (field weakening). */
   vf(f: number) {
     const { un } = this.machine, base = un * Math.min(1, f / FN), i = this.op ? Math.min(this.op.i1, 1.6 * this.machine.rated.i1) : 0;
     // Resistive voltage drop is compensated, otherwise the flux would collapse at low frequency.
-    return Math.min(un, base + RT3 * i * this.machine.r1 * (this.cfg.control === "vf" ? 0.7 : 1) * Math.max(0, 1 - f / FN));
+    return Math.min(un, base + RT3 * i * this.machine.r1 * (this.cfg.control === "vf" ? 0.9 : 1) * Math.max(0, 1 - f / FN));
   }
   private control(h: number) {
     const c = this.cfg, m = this.machine, un = m.un; this.since += h; this.limited = false;
@@ -65,7 +71,8 @@ export class Engine {
     } else {
       this.stage = "drive"; const lim = (c.fault === "driveLimit" ? 0.75 : c.vfdLimit) * m.rated.i1, rate = FN / Math.max(0.5, c.vfdRamp), i = this.op.i1;
       const fr = (this.n * m.poles) / 120, slipMax = Math.min(FN, 2.4 * m.rated.f2);
-      const target = c.f, up = target > this.fOut;
+      // Vector control adds the slip frequency, so the shaft and not the field reaches the set speed.
+      const comp = c.control === "vf" || this.op.s <= 0 ? 0 : Math.min(this.op.f2, 2 * m.rated.f2) * (c.control === "closed" ? 1 : 0.9), target = c.f + comp, up = target > this.fOut;
       if (i > lim) { this.limited = true; this.fOut += Math.sign(fr - this.fOut) * rate * 4 * h; }
       else if (up && this.fOut - fr < slipMax + 1.5) this.fOut = Math.min(target, this.fOut + rate * h);
       else if (!up) this.fOut = Math.max(target, this.fOut - rate * h);

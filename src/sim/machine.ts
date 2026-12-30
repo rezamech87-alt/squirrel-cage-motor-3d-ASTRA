@@ -29,7 +29,7 @@ export interface Op {
   i1: number; i2: number; im: number; e: number; flux: number;
   pf: number; pin: number; q: number; sva: number;
   pcu1: number; pfe: number; pag: number; pcu2: number; pconv: number; pfw: number; padd: number; pshaft: number;
-  t: number; tShaft: number;
+  t: number; tShaft: number; phi2: number; // phi2 = lag of the rotor current
 }
 const lerp = (a: number, b: number, x: number) => a + (b - a) * x;
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -65,9 +65,9 @@ function branch(m: Machine, f: number, s: number) {
   const k = f / FN, f2 = rotorFrequency(s, f), d = Math.min(1, Math.sqrt(f2 / FN) * Math.min(1, f2 / 8));
   const r2 = lerp(m.r2Run, m.r2Lock, d), x2 = lerp(m.x2Run, m.x2Lock, d) * k, den = r2 * r2 + (s * x2) ** 2;
   const gr = (s * r2) / den, br = (-s * s * x2) / den, g = gr + 1 / m.rfe, b = br - 1 / (m.xm * k), y2 = g * g + b * b;
-  return { gr, br, y2, r: m.r1 + g / y2, x: m.x1 * k - b / y2 };
+  return { gr, br, y2, phi2: Math.atan2(Math.abs(s) * x2, r2), r: m.r1 + g / y2, x: m.x1 * k - b / y2 };
 }
-const ZERO = { ns: 0, s: 0, f2: 0, i1: 0, i2: 0, im: 0, e: 0, flux: 0, pf: 0, pin: 0, q: 0, sva: 0, pcu1: 0, pfe: 0, pag: 0, pcu2: 0, pconv: 0, padd: 0, t: 0 };
+const ZERO = { ns: 0, s: 0, f2: 0, i1: 0, i2: 0, im: 0, e: 0, flux: 0, pf: 0, pin: 0, q: 0, sva: 0, pcu1: 0, pfe: 0, pag: 0, pcu2: 0, pconv: 0, padd: 0, t: 0, phi2: 0 };
 
 export function solve(m: Machine, sup: Supply, n: number): Op {
   const tf = lossTorque(m, n), w = omega(n), pfw = tf * w;
@@ -82,11 +82,11 @@ export function solve(m: Machine, sup: Supply, n: number): Op {
   const s7 = 1 - 7 * (1 - s), t7 = (m.harm * (i1p / m.iStart) ** 2 * 2) / (s7 / 0.35 + 0.35 / (s7 || 1e-9));
   const t = (pagP - pagN) / ws + t7, pconv = t * w, pcu1 = 3 * i1 * i1 * m.r1, pfe = (3 * (e * e + en * en)) / m.rfe, pag = pagP + pagN;
   const pin = pcu1 + pfe + pag, x = (3 * i1p * i1p * P.x) + (N ? 3 * i1n * i1n * N.x : 0), sva = Math.hypot(pin, x);
-  // Additional losses act as a braking torque, so that they appear once in the balance.
-  const padd = m.kAdd * i1 * i1 * Math.min(1, Math.abs(w) / ws), ta = w > 0.01 ? padd / Math.max(w, 0.2 * ws) : 0, pa = ta * w;
+  // Additional losses rise with current squared and frequency. They act as a braking torque, so that they appear once in the balance.
+  const padd = m.kAdd * i1 * i1 * (sup.f / FN) * Math.min(1, Math.abs(w) / ws), ta = w > 0.01 ? padd / Math.max(w, 0.2 * ws) : 0, pa = ta * w;
   return {
     n, ns, s, f2: rotorFrequency(s, sup.f), i1, i2, im: e / ((m.xm * sup.f) / FN), e, flux: e / sup.f / (m.rated ? m.rated.e / FN : e / sup.f),
-    pf: sva ? pin / sva : 0, pin, q: x, sva, pcu1, pfe, pag, pcu2: pag - pconv, pconv, pfw, padd: pa, pshaft: pconv - pfw - pa, t, tShaft: t - tf - ta,
+    pf: sva ? pin / sva : 0, pin, q: x, sva, pcu1, pfe, pag, pcu2: pag - pconv, pconv, pfw, padd: pa, pshaft: pconv - pfw - pa, t, tShaft: t - tf - ta, phi2: P.phi2,
   };
 }
 export interface KeyPoints { locked: Op; pullUp: Op; breakdown: Op; noLoad: Op; genBreakdown: Op }

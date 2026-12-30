@@ -45,7 +45,7 @@ function dashes() {
   dash = new THREE.CanvasTexture(c); dash.wrapS = THREE.RepeatWrapping; return dash;
 }
 /** Moving dashes along a path. `speed()` in units per second is read every frame from the simulation. */
-export function Flow({ pts, r = 0.02, color, speed, spacing = 0.7 }: { pts: V3[]; r?: number; color: string; speed: () => number; spacing?: number }) {
+export function Flow({ pts, r = 0.02, color, speed, spacing = 0.7, on = true }: { on?: boolean; pts: V3[]; r?: number; color: string; speed: () => number; spacing?: number }) {
   const g = useGeo(() => tube(pts, r, 90), [JSON.stringify(pts), r]);
   const mat = useMemo(() => {
     const t = dashes().clone(); t.needsUpdate = true;
@@ -55,7 +55,7 @@ export function Flow({ pts, r = 0.02, color, speed, spacing = 0.7 }: { pts: V3[]
   }, [color, spacing]);
   useEffect(() => () => { mat.map?.dispose(); mat.dispose(); }, [mat]);
   useFrame(() => { const v = speed(); mat.map!.offset.x -= (v * shown.dt) / spacing; mat.opacity = Math.min(1, 0.12 + Math.abs(v) * 1.2); });
-  return <mesh geometry={g} material={mat} raycast={() => null} />;
+  return <mesh visible={on} geometry={g} material={mat} raycast={() => null} />;
 }
 /** Text label as a plain element beside the canvas that follows a 3D point. */
 export function Tag({ p, text, tone }: { p: V3; text: string; tone?: string }) {
@@ -76,6 +76,7 @@ export function Tag({ p, text, tone }: { p: V3; text: string; tone?: string }) {
   });
   return <group ref={anchor} position={p} />;
 }
-export const airSpeed = () => (engine.n / 1500) * 2.2;
+export const airSpeed = () => engine.cfg.fault === "fanLoss" ? 0 : (engine.cfg.cooling === "IC416" ? 1 : engine.n / 1500) * (engine.cfg.fault === "blockedFan" ? 0.4 : 2.2);
+export const waterSpeed = () => (engine.cfg.fault === "water" ? 0 : 1.4);
 export const useCfg = () => { useUI((s) => s.revision); return engine.cfg; };
 export const lang = () => ui().lang;
