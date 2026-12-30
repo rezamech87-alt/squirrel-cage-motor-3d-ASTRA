@@ -1,0 +1,24 @@
+import type { L10n } from "../i18n";
+export type ViewId = "exterior" | "transparent" | "long" | "trans" | "stator" | "rotor" | "airgap" | "winding" | "bearing" | "terminal" | "sliprings" | "cooling" | "field" | "exploded";
+export interface View {
+  name: L10n; hint: L10n; pos: [number, number, number]; at3: [number, number, number];
+  section?: "x" | "z"; at?: number; only?: string[]; frame?: number; explode?: number; air?: boolean; field?: boolean;
+}
+export const STATOR = ["statorCore", "statorSlots", "windings", "endTurns", "tempSensors", "heater", "airGap"];
+export const ROTOR = ["rotorCore", "rotorBars", "endRings", "shaft", "key", "rotorWinding", "slipRings", "rotorLeads"];
+export const VIEWS: Record<ViewId, View> = {
+  exterior: { name: { en: "Complete motor", de: "Kompletter Motor" }, hint: { en: "Drag to rotate, scroll to zoom, click a part to see what it does.", de: "Ziehen zum Drehen, Scrollen zum Zoomen, Teil anklicken für die Erklärung." }, pos: [6.6, 3.7, 6.4], at3: [0, 0.05, 0] },
+  transparent: { name: { en: "Transparent housing", de: "Transparentes Gehäuse" }, hint: { en: "The rotating parts stay visible through the housing.", de: "Die drehenden Teile bleiben durch das Gehäuse sichtbar." }, pos: [6.6, 3, 5.6], at3: [0, 0.05, 0], frame: 0.14 },
+  long: { name: { en: "Longitudinal section", de: "Längsschnitt" }, hint: { en: "Stationary parts are cut along the shaft. The rotor stays whole; you can cut it too under View.", de: "Die festen Teile sind entlang der Welle geschnitten. Der Rotor bleibt ganz; unter Ansicht lässt er sich mitschneiden." }, pos: [8.6, 1.9, 1.6], at3: [0, 0, 0.1], section: "x" },
+  trans: { name: { en: "Transverse section", de: "Querschnitt" }, hint: { en: "Cut across the shaft, seen from the drive end.", de: "Schnitt quer zur Welle, Blick von der Antriebsseite." }, pos: [1.3, 0.9, 8.4], at3: [0, 0.2, 0.2], section: "z", at: 0.2 },
+  stator: { name: { en: "Stator only", de: "Nur Stator" }, hint: { en: "Everything here stands still. Only the magnetic field turns.", de: "Alles hier steht still. Nur das Magnetfeld dreht sich." }, pos: [3.6, 2.2, 4.2], at3: [0, 0, 0], only: STATOR },
+  rotor: { name: { en: "Rotor only", de: "Nur Rotor" }, hint: { en: "The part that turns. The supply is connected to the stator, not to the rotor.", de: "Der drehende Teil. Das Netz ist am Stator angeschlossen, nicht am Rotor." }, pos: [5.6, 2.5, 5.6], at3: [0, 0, 0.1], only: ROTOR },
+  airgap: { name: { en: "Air gap", de: "Luftspalt" }, hint: { en: "Drawn about twice as wide as in a real motor of this size, so that you can see it.", de: "Etwa doppelt so breit gezeichnet wie in einem echten Motor dieser Größe, damit er sichtbar ist." }, pos: [0.55, 1.05, 1.5], at3: [0.1, 0.8, 0.2], section: "z", at: 0.2 },
+  winding: { name: { en: "Winding", de: "Wicklung" }, hint: { en: "Orange is phase U, green is V, violet is W.", de: "Orange ist Phase U, Grün ist V, Violett ist W." }, pos: [2.6, 1.8, 4.2], at3: [0, 0, 0.4], only: ["windings", "endTurns", "tempSensors", "heater"] },
+  bearing: { name: { en: "Bearing, drive end", de: "Lager, Antriebsseite" }, hint: { en: "The balls and cage turn at a little less than half the shaft speed.", de: "Kugeln und Käfig laufen mit etwas weniger als der halben Wellendrehzahl um." }, pos: [2.5, 0.75, 3.1], at3: [0, 0, 1.75], section: "x" },
+  terminal: { name: { en: "Terminal box", de: "Klemmenkasten" }, hint: { en: "Cover lifted. Educational picture, not a connection diagram.", de: "Deckel abgehoben. Lernbild, kein Anschlussplan." }, pos: [2.2, 4.5, 2.3], at3: [0, 1.9, 0.55] },
+  sliprings: { name: { en: "Slip rings and brushes", de: "Schleifringe und Bürsten" }, hint: { en: "Three rings turn with the shaft. The carbon brushes stand still and slide on them.", de: "Drei Ringe drehen mit der Welle. Die Kohlebürsten stehen fest und gleiten darauf." }, pos: [3.4, 1.4, -5.0], at3: [0, 0, -3.5], section: "x", at: 0.22 },
+  cooling: { name: { en: "Cooling air", de: "Kühlluft" }, hint: { en: "The shaft fan draws air in at the back and blows it along the ribs. It slows down with the motor.", de: "Der Lüfter auf der Welle saugt hinten Luft an und bläst sie an den Rippen entlang. Er wird mit dem Motor langsamer." }, pos: [6.8, 3.4, -5.6], at3: [0, 0, -0.4], air: true },
+  field: { name: { en: "Magnetic field", de: "Magnetfeld" }, hint: { en: "Conceptual picture from the winding layout, not a finite element result.", de: "Schematisches Bild aus der Wicklungsanordnung, kein Finite-Elemente-Ergebnis." }, pos: [0, 0, 6.6], at3: [0, 0.05, 0.2], section: "z", at: 0.2, field: true },
+  exploded: { name: { en: "Exploded view", de: "Explosionsansicht" }, hint: { en: "All parts pulled apart along the shaft, in assembly order.", de: "Alle Teile entlang der Welle auseinandergezogen, in Montagereihenfolge." }, pos: [25, 8.5, 9], at3: [0, 0, 2.2], explode: 1 },
+};
