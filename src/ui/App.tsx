@@ -19,7 +19,7 @@ const CONTENT: Partial<Record<Page, React.ComponentType>> = {
   cooling: page(() => import("./pages/Cooling") as never, "Cooling"), insulation: page(() => import("./pages/Insulation") as never, "Insulation"), bearings: page(() => import("./pages/Bearings") as never, "Bearings"), protection: page(() => import("./pages/Protection") as never, "Protection"), design: page(() => import("./pages/Design") as never, "Design"), energy: page(() => import("./pages/Energy") as never, "Energy"), 
   nameplate: page(() => import("./pages/Nameplate") as never, "Nameplate"), selection: page(() => import("./pages/Selection") as never, "Selection"), retrofit: page(() => import("./pages/Retrofit") as never, "Retrofit"), calculators: page(() => import("./pages/Calculators") as never, "Calculators"), 
   faults: page(() => import("./pages/Faults") as never, "Faults"), monitoring: page(() => import("./pages/Monitoring") as never, "Monitoring"), testbench: page(() => import("./pages/Testbench") as never, "Testbench"), 
-  curve: page(() => import("./pages/Curve") as never, "Curve"), circuit: page(() => import("./pages/Circuit") as never, "Circuit"), about: page(() => import("./pages/About") as never, "About"),
+  curve: page(() => import("./pages/Curve") as never, "Curve"), circuit: page(() => import("./pages/Circuit") as never, "Circuit"), about: page(() => import("./pages/About") as never, "About"), academy: page(() => import("./pages/Academy") as never, "Academy"),
 };
 const SPLIT: Page[] = ["field", "curve", "cooling", "bearings", "faults", "testbench", "academy"];
 

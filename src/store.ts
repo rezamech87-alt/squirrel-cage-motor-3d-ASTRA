@@ -35,7 +35,7 @@ useUI.subscribe((s, p) => {
   if (s.lang !== p.lang) document.documentElement.lang = s.lang;
   if (s.lang !== p.lang || s.level !== p.level) try { localStorage.setItem("scm.lang", s.lang); localStorage.setItem("scm.level", s.level); } catch { /* private mode */ }
 });
-document.documentElement.lang = ui().lang;
+if (typeof document !== "undefined") document.documentElement.lang = ui().lang;
 
 export const engine = new Engine();
 engine.start(); engine.settle();

@@ -11,5 +11,5 @@ Phase plan: section 52 of the brief. Updated after each phase.
 - [x] 7 Nameplate, selection, offers, retrofit, calculators
 - [x] 8 Faults, monitoring, test bench
 - [x] Accuracy review with the machine-design method: circuit fitted to four published motors, dimensions of frame 160L, design check page
-- [ ] 9 31 lessons in two languages
+- [x] 9 31 lessons in two languages
 - [ ] 10 End-to-end tests, visual review, performance, documents

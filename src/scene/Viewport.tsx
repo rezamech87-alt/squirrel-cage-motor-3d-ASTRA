@@ -11,6 +11,8 @@ import { H } from "./dims";
 import { MaterialSync, registry, sectionPlane } from "./mats";
 import { Motor } from "./Motor";
 
+/** Parts that are hidden from the usual side get their own direction of view. */
+const SIDE: Record<string, [number, number, number]> = { nameplate: [1, 0.2, -0.55], encoder: [0.9, 0.45, -1], fan: [0.9, 0.35, -1], fanCover: [0.9, 0.35, -1] };
 function CameraRig() {
   const { camera, controls, gl } = useThree(), nonce = useUI((s) => s.nonce);
   const anim = useRef<{ t: number; p0: THREE.Vector3; q0: THREE.Vector3; p1: THREE.Vector3; q1: THREE.Vector3 } | null>(null), first = useRef(true);
@@ -21,7 +23,8 @@ function CameraRig() {
     if (o) {
       o.updateWorldMatrix(true, true);
       const s = new THREE.Box3().setFromObject(o).getBoundingSphere(new THREE.Sphere());
-      q1.copy(s.center); p1.copy(camera.position).sub(c.target).normalize().multiplyScalar(Math.max(1.6, s.radius * 3.1)).add(q1);
+      const side = SIDE[u.focus!], wide = gl.domElement.clientWidth / Math.max(1, gl.domElement.clientHeight);
+      q1.copy(s.center); (side ? p1.set(...side) : p1.copy(camera.position).sub(c.target)).normalize().multiplyScalar(Math.max(1.6, s.radius * (side ? 4.2 : 3.1)) * Math.max(1, 1.2 / wide)).add(q1);
     } else {
       // Narrow windows: step back so that the motor still fits.
       const wide = gl.domElement.clientWidth / Math.max(1, gl.domElement.clientHeight);
