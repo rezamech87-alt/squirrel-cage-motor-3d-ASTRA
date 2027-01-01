@@ -11,7 +11,7 @@ export const NAV: { id: string; name: [string, string]; pages: [Page, string, st
   { id: "academy", name: ["Lessons", "Lektionen"], pages: [["academy", "Lessons", "Lektionen"]] },
   { id: "about", name: ["About", "Info"], pages: [["about", "About", "Info"]] },
 ];
-const VIEW: Partial<Record<Page, ViewId>> = { field: "field", cooling: "cooling", bearings: "bearing", faults: "transparent" };
+const VIEW: Partial<Record<Page, ViewId>> = { field: "field", cooling: "cooling", bearings: "bearing", faults: "transparent", testbench: "bench" };
 /** Opens a page and turns the 3D motor to the matching view. */
 export function go(page: Page) {
   const from = ui().page; if (from === page) return;

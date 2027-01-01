@@ -1,5 +1,5 @@
 import type { L10n } from "../i18n";
-export type ViewId = "exterior" | "transparent" | "long" | "trans" | "stator" | "rotor" | "airgap" | "winding" | "bearing" | "terminal" | "cooling" | "field" | "exploded" | "torque" | "rotorparts";
+export type ViewId = "exterior" | "transparent" | "long" | "trans" | "stator" | "rotor" | "airgap" | "winding" | "bearing" | "terminal" | "cooling" | "field" | "exploded" | "torque" | "rotorparts" | "bench";
 export interface View {
   name: L10n; hint: L10n; pos: [number, number, number]; at3: [number, number, number];
   section?: "x" | "z"; at?: number; only?: string[]; frame?: number; explode?: number; air?: boolean; field?: boolean; phases?: boolean; parts?: number;
@@ -21,5 +21,6 @@ export const VIEWS: Record<ViewId, View> = {
   field: { name: { en: "Magnetic field", de: "Magnetfeld" }, hint: { en: "Conceptual picture from the winding layout, not a finite element result.", de: "Schematisches Bild aus der Wicklungsanordnung, kein Finite-Elemente-Ergebnis." }, pos: [0, 0, 6.6], at3: [0, 0.05, 0.2], section: "z", at: 0.2, field: true, phases: true },
   exploded: { name: { en: "Exploded view", de: "Explosionsansicht" }, hint: { en: "All parts pulled apart along the shaft, in assembly order.", de: "Alle Teile entlang der Welle auseinandergezogen, in Montagereihenfolge." }, pos: [25, 8.5, 9], at3: [0, 0, 2.2], explode: 1 },
   rotorparts: { name: { en: "Rotor parts", de: "Rotorteile" }, hint: { en: "Shaft, laminated core, bars and end rings side by side. In a cast rotor, bars and rings are one piece.", de: "Welle, Blechpaket, Stäbe und Kurzschlussringe nebeneinander. Beim Gussläufer sind Stäbe und Ringe ein Stück." }, pos: [13, 4.5, 4.5], at3: [0, 0, 0.6], only: ROTOR, parts: 1 },
+  bench: { name: { en: "Test bench", de: "Prüfstand" }, hint: { en: "Motor, coupling, torque and speed sensor, load machine.", de: "Motor, Kupplung, Drehmoment- und Drehzahlsensor, Lastmaschine." }, pos: [13, 5, 8], at3: [0, -0.2, 2.6] },
   torque: { name: { en: "Torque flow", de: "Drehmomentfluss" }, hint: { en: "Orange: torque arises at the rotor surface and leaves through the shaft and key.", de: "Orange: Das Drehmoment entsteht an der Rotoroberfläche und verlässt den Motor über Welle und Passfeder." }, pos: [5.6, 2.5, 5.6], at3: [0, 0, 0.6], frame: 0.12, only: [...ROTOR, "housing", "ribs", "feet", "bearingDE", "bearingNDE"] },
 };

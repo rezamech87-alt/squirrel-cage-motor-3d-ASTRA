@@ -1,5 +1,13 @@
 import { t, useLang } from "../../i18n";
+import { useRef, useState } from "react";
+import { SCHEMA, exportState, importState } from "../../sim/interface";
+import { engine, setVariant, useUI } from "../../store";
+import { download, pickText } from "../files";
 import { PageHead } from "../kit";
+function Exchange() {
+  const v = useUI((s) => s.variant), file = useRef<HTMLInputElement>(null), [msg, setMsg] = useState("");
+  return <section className="stack"><h2>{t("Exchange with other simulators", "Austausch mit anderen Simulatoren")}</h2><p>{t("Saves the present operating state as JSON: power, speed, torque, voltage, current, frequency, efficiency, temperature, inertia, condition and fault. Gearbox, coupling, pump or conveyor simulators can read it later.", "Speichert den aktuellen Betriebszustand als JSON: Leistung, Drehzahl, Drehmoment, Spannung, Strom, Frequenz, Wirkungsgrad, Temperatur, Trägheit, Zustand und Fehler. Simulatoren für Getriebe, Kupplung, Pumpe oder Förderband können ihn später lesen.")}</p><div className="row"><button type="button" className="btn" onClick={() => download("motor-state.json", JSON.stringify(exportState(engine, v), null, 2), "application/json")}>{t("Save state", "Zustand speichern")}</button><button type="button" className="btn" onClick={() => file.current?.click()}>{t("Load state", "Zustand laden")}</button><input ref={file} type="file" accept=".json,application/json" hidden aria-label={t("Load state", "Zustand laden")} onChange={(e) => { pickText(e.target.files?.[0], (s) => { const r = importState(s); if (r.ok) { const { variant, ...c } = r.setup; setVariant(variant, c); setMsg(t("State loaded.", "Zustand geladen.")); } else setMsg(t("File refused, nothing was changed. Problem: ", "Datei abgelehnt, nichts wurde geändert. Problem: ") + r.error); }); e.target.value = ""; }} /></div>{msg && <p role="status">{msg}</p>}<p className="note">{t("Format", "Format")}: {SCHEMA}</p></section>;
+}
 export function About() {
   useLang();
   const limits: [string, string][] = [
@@ -17,6 +25,7 @@ export function About() {
     <div className="stack-lg">
       <PageHead title={t("About this simulator", "Über diesen Simulator")}>{t("An independent learning tool about squirrel-cage induction motors. Developed by Reza Mardani.", "Ein unabhängiges Lernwerkzeug über Käfigläufer-Asynchronmotoren. Entwickelt von Reza Mardani.")}</PageHead>
       <section className="stack"><h2>{t("What is calculated, and what is simplified", "Was berechnet wird und was vereinfacht ist")}</h2><ul className="list">{limits.map(([en, de]) => <li key={en}>{t(en, de)}</li>)}</ul></section>
+      <Exchange />
       <p className="warnbox">{t("Do not use this simulator to design, select, wire, start or protect real motors. Work on electrical equipment belongs to qualified people. There is no connection to any motor manufacturer.", "Diesen Simulator nicht verwenden, um echte Motoren auszulegen, auszuwählen, anzuschließen, zu starten oder zu schützen. Arbeiten an elektrischen Anlagen gehören in die Hände von Fachkräften. Es besteht keine Verbindung zu einem Motorenhersteller.")}</p>
     </div>
   );

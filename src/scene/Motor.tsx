@@ -4,6 +4,7 @@ import { tx } from "../i18n";
 import { engine, parts } from "../store";
 import { Flow, Tag, airSpeed, useCfg } from "./bits";
 import { EXPLODE as X } from "./dims";
+import { Bench } from "./Bench";
 import { FieldOverlay } from "./FieldOverlay";
 import { Ends, Housing, Rails, TerminalBox } from "./Frame";
 import { V3, polar } from "./geo";
@@ -33,7 +34,7 @@ function TorqueFlow() {
 }
 export function Motor() {
   const { poles, cage, cooling } = useCfg(), e = useUI((s) => s.explode), air = useUI((s) => s.air), field = useUI((s) => s.field), labels = useUI((s) => s.labels), only = useUI((s) => s.only), view = useUI((s) => s.view), variant = useUI((s) => s.variant), mount = useUI((s) => s.mount), skewed = useUI((s) => s.options.skew), px = useUI((s) => s.parts);
-  const V = VARIANTS[variant], box = V.body !== "ribbed", fan = cooling === "IC411" || cooling === "IC416" || cooling === "IC611", flange = mount !== "B3", feet = mount === "B3" || mount === "B35", vertical = mount === "V1" && !only && view !== "field";
+  const V = VARIANTS[variant], box = V.body !== "ribbed", fan = cooling === "IC411" || cooling === "IC416" || cooling === "IC611", flange = mount !== "B3", feet = mount === "B3" || mount === "B35", vertical = mount === "V1" && !only && view !== "field" && view !== "bench";
   return (
     <group rotation={[vertical ? Math.PI / 2 : 0, 0, 0]} position={[0, vertical ? 1.2 : 0, 0]}>
       <Cut kind="static">
@@ -48,6 +49,7 @@ export function Motor() {
       <Cut kind="rotor"><group position={[0, 0, e * X.rotor]}><group position={[0, 0, px * -4]}><Shaft end={fan ? -2.55 : -2.1} /></group><CageRotor poles={poles} cage={cage} skewed={skewed} x={px} /></group></Cut>
       {air && (V.body === "ribbed" ? <Air /> : <CoolantFlow kind={cooling as "IC611" | "IC81W" | "IC01"} />)}
       {view === "torque" && <TorqueFlow />}
+      {view === "bench" && <Bench />}
       {field && <FieldOverlay key={poles} poles={poles} />}
       {labels && <Labels e={e} />}
     </group>

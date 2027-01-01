@@ -82,7 +82,7 @@ export class Engine {
   loadTorque(n: number) {
     const c = this.cfg, tn = this.machine.tn, r = n / this.machine.rated.n, base = c.level * tn * loadShape(c.load, r);
     if (c.load === "overhauling") return this.on ? base : 1.5 * tn;
-    return c.fault === "overload" || c.fault === "overcurrent" ? base * 1.45 : c.fault === "jam" ? base + 2.2 * tn : c.fault === "misalign" ? base * 1.04 : base;
+    return c.fault === "overload" || c.fault === "overcurrent" ? base * 1.45 : c.fault === "jam" ? base + 3.4 * tn : c.fault === "misalign" ? base * 1.04 : base;
   }
   get blocked() { return this.held || this.cfg.fault === "locked"; }
   start() { this.on = true; this.trip = null; this.since = 0; this.startHeat = 0; this.starts++; this.stallTime = 0; this.stage = this.cfg.starter === "yd" ? "star" : "direct"; this.fOut = this.cfg.starter === "vfd" ? Math.max(0.5, (this.n * this.cfg.poles) / 120) : this.cfg.mains; this.uOut = this.cfg.starter === "vfd" ? this.vf(this.fOut) : this.machine.un; this.control(0); this.refresh(); }
