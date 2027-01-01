@@ -7,7 +7,7 @@ import { L10n, num, t, tx, useLang } from "../i18n";
 import { Starter, maxFrequency, ydAllowed } from "../sim/engine";
 import type { LoadKind } from "../sim/loads";
 import { CageKind, POLES } from "../sim/machine";
-import { Options, configure, engine, focusPart, parts as listParts, run, set, setVariant, setView, useUI, visible } from "../store";
+import { Options, configure, engine, focusPart, parts as listParts, resetAll, run, set, setVariant, setView, useUI, visible } from "../store";
 import { Check, KV, Seg, Slider, Tabs } from "./kit";
 import { go } from "./nav";
 
@@ -51,7 +51,7 @@ export const LOAD_NAMES: Record<LoadKind, L10n> = {
   compressor: { en: "Compressor", de: "Verdichter" }, hoist: { en: "Hoist, lifting", de: "Hubwerk, heben" }, winder: { en: "Winder (constant power)", de: "Wickler (konstante Leistung)" }, overhauling: { en: "Load that pulls the shaft", de: "Last, die die Welle zieht" },
 };
 export const Select = <T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: [T, string, boolean?][]; onChange: (v: T) => void }) => (
-  <label className="pick"><span className="note">{label}</span><select value={value} onChange={(e) => onChange(options.find((o) => String(o[0]) === e.target.value)![0])}>{options.map(([v, n, off]) => <option key={v} value={v} disabled={off}>{n}</option>)}</select></label>
+  <label className="pick"><span className="note">{label}</span><select value={value} onChange={(e) => { const o = options.find((o) => String(o[0]) === e.target.value); if (o) onChange(o[0]); }}>{options.map(([v, n, off]) => <option key={v} value={v} disabled={off}>{n}</option>)}</select></label>
 );
 export function LoadControls() {
   useUI((s) => s.revision); useLang(); const adv = useUI((s) => s.level === "advanced"), c = engine.cfg;
@@ -78,7 +78,7 @@ function Operate() {
       <StarterPicker /><SupplyControls /><LoadControls />
       {adv && <Slider label={t("Load inertia", "Lastträgheit")} unit="×" value={c.inertia} min={0} max={5} step={0.1} onChange={(v) => configure({ inertia: v })} />}
       <Select label={t("Heating runs faster than time", "Erwärmung läuft schneller als die Zeit")} value={heat} onChange={(v) => set({ heat: v })} options={[1, 60, 600].map((v) => [v, v === 1 ? t("real time", "Echtzeit") : num(v) + " ×"])} />
-      <button type="button" className="btn" onClick={() => { run((e) => { e.configure({ fault: null }); e.reset(); }); set({ playing: true }); }}>{t("Reset", "Zurücksetzen")}</button>
+      <button type="button" className="btn" onClick={resetAll}>{t("Reset", "Zurücksetzen")}</button>
       {c.fault && <button type="button" className="btn warn" aria-pressed onClick={() => configure({ fault: null })}>{t("Remove the simulated fault", "Simulierten Fehler entfernen")}</button>}
     </div>
   );
@@ -124,7 +124,7 @@ function Parts() {
     <div className="stack">
       <input className="field" style={{ width: "100%" }} type="search" aria-label={t("Search parts", "Teile suchen")} placeholder={t("Search parts", "Teile suchen")} value={q} onChange={(e) => setQ(e.target.value)} />
       {(s.only || s.hidden.length > 0) && <button type="button" className="btn" onClick={() => set({ only: null, hidden: [] })}>{t("Show all parts", "Alle Teile zeigen")}</button>}
-      {hit.length === 0 && <p className="note">{t("No part matches. Try a shorter word.", "Kein Teil gefunden. Versuche ein kürzeres Wort.")}</p>}
+      {hit.length === 0 && <p className="note">{t("No part matches. Try a shorter word.", "Kein Teil gefunden. Versuchen Sie ein kürzeres Wort.")}</p>}
       {(Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map((g) => {
         const items = hit.filter(([, c]) => c.group === g);
         return items.length > 0 && (
@@ -153,7 +153,7 @@ export function Right() {
             <button type="button" className="btn" onClick={() => focusPart(id)}>{t("Zoom in", "Heranzoomen")}</button>
           </div>
         </section>
-      ) : <section className="stack"><h2>{t("Selected part", "Ausgewähltes Teil")}</h2><p className="note">{t("Click a part of the motor or choose one from the parts list to see what it does.", "Klicke auf ein Teil des Motors oder wähle eines aus der Teileliste, um seine Funktion zu sehen.")}</p></section>}
+      ) : <section className="stack"><h2>{t("Selected part", "Ausgewähltes Teil")}</h2><p className="note">{t("Click a part of the motor or choose one from the parts list to see what it does.", "Klicken Sie auf ein Teil des Motors oder wählen Sie eines aus der Teileliste, um seine Funktion zu sehen.")}</p></section>}
       {(s.only || s.hidden.length > 0) && <button type="button" className="btn" onClick={() => set({ only: null, hidden: [] })}>{t("Show all parts", "Alle Teile zeigen")}</button>}
       <section className="stack sec">
         <h2>{t("View", "Ansicht")}</h2>
@@ -171,7 +171,7 @@ export function Right() {
       </section>
       <section className="sec stack"><h2>{t("Motor data", "Motordaten")}</h2><Readings /></section>
       <section className="stack sec"><h2>{t("Options", "Optionen")}</h2><div>{opts.map(([k, n]) => <Check key={k} label={n} on={s.options[k]} onChange={(v) => set((u) => ({ options: { ...u.options, [k]: v } }))} />)}</div></section>
-      <Check label={t("Simpler graphics for slow computers", "Einfachere Grafik für langsame Rechner")} on={s.quality === "low"} onChange={(v) => set({ quality: v ? "low" : "high" })} />
+      <section className="stack sec"><h2>{t("Graphics quality", "Grafikqualität")}</h2><Seg label={t("Graphics quality", "Grafikqualität")} value={s.quality} onChange={(quality) => set({ quality, slowPc: false })} options={[["auto", t("Automatic", "Automatisch")], ["high", t("High", "Hoch")], ["low", t("Simple", "Einfach")]]} />{s.quality === "auto" && <p className="note">{s.slowPc ? t("Simple graphics are on, because this computer was too slow for shadows.", "Die einfache Grafik ist aktiv, weil dieser Rechner für Schatten zu langsam war.") : t("Switches to simple graphics when the picture gets slow.", "Schaltet auf einfache Grafik um, wenn das Bild langsam wird.")}</p>}</section>
     </aside>
   );
 }

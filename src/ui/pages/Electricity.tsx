@@ -123,7 +123,7 @@ export function Electricity() {
   useLang(); const [id, setId] = useState("ohm"), i = LESSONS.findIndex((l) => l[0] === id), C = LESSONS[i][3];
   return (
     <>
-      <PageHead title={t("Electricity basics", "Grundlagen der Elektrizität")}>{t("Seven short lessons. Move the sliders and see what changes.", "Sieben kurze Lektionen. Bewege die Regler und sieh, was sich ändert.")}</PageHead>
+      <PageHead title={t("Electricity basics", "Grundlagen der Elektrizität")}>{t("Seven short lessons. Move the sliders and see what changes.", "Sieben kurze Lektionen. Bewegen Sie die Regler und sehen Sie, was sich ändert.")}</PageHead>
       <div className="academy">
         <ul className="tree wide">{LESSONS.map(([k, en, de]) => <li key={k}><button type="button" aria-current={k === id} onClick={() => setId(k)}>{t(en, de)}</button></li>)}</ul>
         <select className="narrow" aria-label={t("Lesson", "Lektion")} value={id} onChange={(e) => setId(e.target.value)}>{LESSONS.map(([k, en, de]) => <option key={k} value={k}>{t(en, de)}</option>)}</select>

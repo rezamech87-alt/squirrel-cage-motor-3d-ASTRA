@@ -34,7 +34,7 @@ function Questions({ l, i, done, onRight }: { l: Lesson; i: number; done: boolea
   })}</section>;
 }
 export function Academy() {
-  useLang(); useUI((s) => s.revision); const level = useUI((s) => s.level), [prog, setProg] = useState<Progress>(load), [i, setI] = useState(() => Math.max(0, LESSONS.findIndex((l) => !complete(load(), l)))), top = useRef<HTMLDivElement>(null);
+  useLang(); useUI((s) => s.revision); const level = useUI((s) => s.level), [prog, setProg] = useState<Progress>(load), want = useUI((s) => s.lesson), [first] = useState(() => LESSONS.find((l) => !complete(load(), l)) ?? LESSONS[0]), i = Math.max(0, LESSONS.findIndex((l) => l.id === (want ?? first.id))), setI = (k: number) => set({ lesson: LESSONS[k].id }), top = useRef<HTMLDivElement>(null);
   const l = LESSONS[i], done = LESSONS.filter((x) => complete(prog, x)).length;
   useEffect(() => { open(LESSONS[i]); top.current?.parentElement?.scrollTo?.(0, 0); }, [i]);
   const nav = <div className="row" style={{ justifyContent: "space-between" }}><button type="button" className="btn" disabled={i === 0} onClick={() => setI(i - 1)}><ChevronLeft size={16} />{t("Previous", "Zurück")}</button><button type="button" className="btn primary" disabled={i === LESSONS.length - 1} onClick={() => setI(i + 1)}>{t("Next lesson", "Nächste Lektion")}<ChevronRight size={16} /></button></div>;

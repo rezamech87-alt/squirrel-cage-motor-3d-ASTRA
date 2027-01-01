@@ -17,7 +17,7 @@ export interface UI {
   phases: boolean; parts: number; live: boolean; // phase colours, separation of rotor parts, graph strip
   air: boolean; field: boolean; labels: boolean; options: Options;
   fieldLines: boolean; fieldVectors: boolean; slotCurrents: boolean; rotorCurrents: boolean; forces: boolean;
-  quality: "high" | "low"; variant: VariantId; mount: Mount; heat: number; // heating runs `heat` times faster than time
+  quality: "auto" | "high" | "low"; slowPc: boolean; lesson: string | null; variant: VariantId; mount: Mount; heat: number; // heating runs `heat` times faster than time
 }
 const saved = (k: string) => { try { return localStorage.getItem("scm." + k); } catch { return null; } };
 export const useUI = create<UI>(() => ({
@@ -27,7 +27,7 @@ export const useUI = create<UI>(() => ({
   hidden: [], only: null, selected: null, hovered: null, air: false, field: false, labels: false,
   phases: false, parts: 0, live: typeof innerHeight === "number" && innerHeight >= 1000, variant: "A", mount: "B3", heat: 60,
   options: { encoder: false, heater: true, insulated: false, grease: true, groundBrush: false, skew: true },
-  fieldLines: true, fieldVectors: true, slotCurrents: true, rotorCurrents: true, forces: false, quality: "high",
+  fieldLines: true, fieldVectors: true, slotCurrents: true, rotorCurrents: true, forces: false, quality: "auto", slowPc: false, lesson: null,
 }));
 export const ui = useUI.getState;
 export const set = useUI.setState;
@@ -64,6 +64,8 @@ export function setVariant(v: VariantId, keep: Partial<Config> = {}) {
   engine.reset(); engine.configure({ ...V.preset, cooling: V.cooling, fault: null, f: 50, ...keep }); engine.start(); engine.settle();
   set((s) => ({ variant: v, mount, revision: s.revision + 1, hidden: [], selected: null, options: { ...s.options, insulated: v !== "A" && v !== "G", groundBrush: v === "B" } })); setView("exterior");
 }
+/** Back to the healthy motor at rest with its current settings; clears faults, alarms, temperatures and the graphs. */
+export function resetAll() { engine.configure({ fault: null }); engine.reset(); trend.length = 0; shown.rotor = shown.field = 0; set((s) => ({ playing: true, revision: s.revision + 1 })); }
 export const run = (f: (e: Engine) => void) => { f(engine); set((s) => ({ revision: s.revision + 1 })); };
 export function setView(id: ViewId) {
   const v = VIEWS[id];

@@ -156,8 +156,8 @@ textarea.field { width: 100%; resize: vertical; }
 table.dense { font-size: 13.5px; } table.dense th, table.dense td { padding-inline: 4px; }
 select { max-width: 100%; min-width: 0; text-overflow: ellipsis; } .row > .row, .row > label { min-width: 0; max-width: 100%; } .row > .row > select { flex: 0 1 auto; width: auto; }
 
-.lesson svg { width: 100%; height: auto; display: block; }
-.lesson svg text { font-family: var(--cond); fill: var(--ink); }
+.lesson svg:not(.lucide) { width: 100%; height: auto; display: block; }
+.lesson svg:not(.lucide) text { font-family: var(--cond); fill: var(--ink); }
 .statusbox { border-left: 4px solid var(--line); background: var(--well); padding: 8px 12px; font-size: 14.5px; }
 .statusbox[data-tone="bad"] { border-color: var(--fault); background: #f7dcd8; } .statusbox[data-tone="warn"] { border-color: var(--warn); background: #f6eccf; } .statusbox[data-tone="good"] { border-color: var(--net); }
 .tree li { display: flex; align-items: center; } .tree li > button:first-child { flex: 1; min-width: 0; } .tree li .eye { width: 32px; min-height: 28px; flex: none; text-align: center; color: var(--ink3); display: grid; place-items: center; padding: 0; }
@@ -204,3 +204,6 @@ input[type="number"], input:not([type]), input[inputmode] { width: 100%; min-hei
 .answers .btn[data-mark="right"] { border-color: #2b9a5b; background: #dcefe3; color: var(--ink); } .answers .btn[data-mark="wrong"] { border-color: var(--fault); background: #f7dcd8; color: var(--ink); }
 .lesson progress { width: 100%; height: 8px; appearance: none; border: 0; background: #d3dad9; } .lesson progress::-webkit-progress-bar { background: #d3dad9; } .lesson progress::-webkit-progress-value { background: #2b9a5b; } .lesson progress::-moz-progress-bar { background: #2b9a5b; } .lesson > div > label { margin-right: 8px; } .lesson summary { cursor: pointer; } .link { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
 .btn svg { flex: none; } .lesson .row > .btn { white-space: nowrap; }
+.search { position: relative; } .search input { width: 150px; min-height: 28px; padding: 2px 8px; background: var(--dark2); color: #fff; border: 1px solid var(--darkline); border-radius: 3px; font: inherit; } .search input::placeholder { color: var(--light2); }
+.search ul { position: absolute; z-index: 60; top: 32px; right: 0; width: 320px; max-width: calc(100vw - 24px); margin: 0; padding: 4px; list-style: none; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 8px 24px rgb(0 0 0 / .25); } .search li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 9px; border-radius: 3px; cursor: pointer; } .search li[aria-selected="true"] { background: #dfeaec; } .search li small { color: var(--ink2); } .search li.none { cursor: default; color: var(--ink2); }
+@media (max-width: 900px) { .search ul { right: auto; left: 0; } }

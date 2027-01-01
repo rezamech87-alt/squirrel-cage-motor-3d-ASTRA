@@ -1,14 +1,15 @@
-import { Activity, Maximize, Pause, Play } from "lucide-react";
+import { Activity, Maximize, Pause, Play, RotateCcw } from "lucide-react";
 import { lazy, Suspense, useEffect } from "react";
 import { POWERS, VARIANTS, VOLTS, VariantId, valid, volt } from "../data/variants";
 import { VIEWS } from "../data/views";
 import { num, rpm, t, tx, useLang } from "../i18n";
 import { alarms } from "../sim/alarms";
 import { Starter, ydAllowed } from "../sim/engine";
-import { Page, configure, engine, frame, sample, set, setVariant, useUI } from "../store";
+import { Page, configure, engine, frame, resetAll, sample, set, setVariant, useUI } from "../store";
 import { Chain, STATUS, TONE } from "./Chain";
 import { Seg } from "./kit";
 import { Live } from "./Live";
+import { Search } from "./Search";
 import { NAV, go } from "./nav";
 import { Left, Right, STARTERS, ViewBar } from "./MotorPanels";
 const Viewport = lazy(() => import("../scene/Viewport"));
@@ -48,7 +49,8 @@ export function App() {
         <Seg label={t("Language", "Sprache")} value={lang} onChange={(v) => set({ lang: v })} options={[["en", "EN"], ["de", "DE"]]} />
       </header>
       <div><div className="navrow on-dark"><nav className="nav on-dark" aria-label={t("Main navigation", "Hauptnavigation")}>{NAV.map((a) => <button key={a.id} type="button" aria-current={a === area ? "page" : undefined} onClick={() => a !== area && go(a.pages[0][0])}>{t(...a.name)}</button>)}</nav>
-        <div className="tools"><button type="button" className="btn" onClick={() => set({ playing: !playing })}>{playing ? <Pause size={16} /> : <Play size={16} />}{playing ? t("Pause", "Pause") : t("Continue", "Weiter")}</button>
+        <div className="tools"><Search /><button type="button" className="btn" onClick={() => set({ playing: !playing })}>{playing ? <Pause size={16} /> : <Play size={16} />}{playing ? t("Pause", "Pause") : t("Continue", "Weiter")}</button>
+        <button type="button" className="btn icon" title={t("Reset: motor at rest, cold, no faults", "Zurücksetzen: Motor steht, kalt, ohne Fehler")} aria-label={t("Reset simulation", "Simulation zurücksetzen")} onClick={resetAll}><RotateCcw size={16} /></button>
         <label className="row" style={{ gap: 6 }}>{t("Slow motion", "Zeitlupe")}<select value={slow} onChange={(e) => set({ slow: +e.target.value })}>{[20, 60, 150, 400].map((v) => <option key={v} value={v}>1:{v}</option>)}</select></label>
         <button type="button" className="btn icon" aria-pressed={live} title={t("Live graphs", "Live-Grafiken")} aria-label={t("Live graphs", "Live-Grafiken")} onClick={() => set({ live: !live })}><Activity size={16} /></button>
         <button type="button" className="btn icon" title={t("Full screen", "Vollbild")} aria-label={t("Full screen", "Vollbild")} onClick={() => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.(); }}><Maximize size={16} /></button></div></div>

@@ -54,8 +54,18 @@ function Section() {
   useFrame(() => { const s = ui().section; sectionPlane.normal.set(s.axis === "x" ? -1 : 0, 0, s.axis === "z" ? -1 : 0); sectionPlane.constant = s.pos; });
   return null;
 }
+/** Automatic quality: two slow measurements in a row (below 30 pictures per second) switch to the simpler graphics. */
+function Adaptive() {
+  const m = useRef({ n: 0, t: 0, bad: 0 });
+  useFrame((_, dt) => {
+    const u = ui(), k = m.current; if (u.quality !== "auto" || u.slowPc || dt > 0.5) return;
+    k.n++; k.t += dt; if (k.t < 2) return;
+    k.bad = k.n / k.t < 30 ? k.bad + 1 : 0; k.n = k.t = 0; if (k.bad >= 2) set({ slowPc: true });
+  });
+  return null;
+}
 export default function Viewport({ active }: { active: boolean }) {
-  const q = useUI((s) => s.quality);
+  const q = useUI((s) => (s.quality === "low" || (s.quality === "auto" && s.slowPc) ? "low" : "high"));
   useEffect(() => { if (new URLSearchParams(location.search).has("debug")) Object.assign(window, { __ema: { engine, ui, set, setView, setVariant, go, configure, shown, registry } }); }, []);
   return (
     <Canvas frameloop={active ? "always" : "never"} shadows={q === "high" ? "percentage" : false} dpr={q === "high" ? [1, 2] : 1} camera={{ fov: 32, near: 0.1, far: 120, position: VIEWS.exterior.pos }}
@@ -79,7 +89,7 @@ export default function Viewport({ active }: { active: boolean }) {
       <Motor />
       <Floor />
       <OrbitControls makeDefault enableDamping dampingFactor={0.12} minDistance={0.8} maxDistance={48} />
-      <CameraRig />
+      <CameraRig /><Adaptive />
     </Canvas>
   );
 }
