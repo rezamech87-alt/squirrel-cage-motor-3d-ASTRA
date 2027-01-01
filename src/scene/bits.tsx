@@ -2,6 +2,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { engine, shown, ui, useUI } from "../store";
+import { BRG } from "./dims";
 import { V3, ring, tube } from "./geo";
 import { Geo, M, MatName, useGeo } from "./mats";
 
@@ -24,13 +25,13 @@ export function Around({ count, radius, z = 0, n, geo, angles, deps = [] }: { co
 }
 /** Deep-groove ball bearing. The cage speed follows from the ball geometry: 0.5 (1 - d / dm). */
 export function Bearing({ ri, ro, w }: { ri: number; ro: number; w: number }) {
-  const rm = (ri + ro) / 2, d = (ro - ri) * 0.56, h = (ro - ri) * 0.32, cage = 0.5 * (1 - d / (2 * rm));
+  const rm = (ri + ro) / 2, d = BRG.d * Math.min(1, (ro - ri) / (BRG.ro - BRG.ri - 0.002)), h = (ro - ri) * 0.27, cage = 0.5 * (1 - d / (2 * rm));
   return (
     <>
       <Spin><Geo n="steel" f={() => ring(ri, ri + h, w)} /></Spin>
       <Geo n="steel" f={() => ring(ro - h, ro, w)} />
       <Spin a={() => rotorAngle() * cage}>
-        <Around count={9} radius={rm} n="shaft" geo={() => new THREE.SphereGeometry(d / 2, 24, 16)} />
+        <Around count={BRG.z} radius={rm} n="shaft" geo={() => new THREE.SphereGeometry(d / 2, 24, 16)} />
         <Geo n="brass" f={() => ring(rm - 0.012, rm + 0.012, d * 0.8)} />
       </Spin>
     </>

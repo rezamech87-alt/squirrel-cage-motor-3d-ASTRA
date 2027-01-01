@@ -2,5 +2,14 @@
 
 Phase plan: section 52 of the brief. Updated after each phase.
 
-- [x] Setup: independent project, based on the tested stage-one code
-- [x] Physics: 7.5 kW to 5 MW, four starting methods, loads, heating, faults
+- [x] 1 Setup: independent project, based on the tested stage-one code
+- [x] 2 Stator, cage, bearings, mountings
+- [x] 3 Field, slip, equivalent circuit
+- [x] 4 Four starting methods
+- [x] 5 Medium voltage and cooling
+- [x] 6 Loads, losses, heating
+- [x] 7 Nameplate, selection, offers, retrofit, calculators
+- [x] 8 Faults, monitoring, test bench
+- [x] Accuracy review with the machine-design method: circuit fitted to four published motors, dimensions of frame 160L, design check page
+- [ ] 9 31 lessons in two languages
+- [ ] 10 End-to-end tests, visual review, performance, documents

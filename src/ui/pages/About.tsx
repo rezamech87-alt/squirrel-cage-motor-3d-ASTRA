@@ -11,7 +11,7 @@ function Exchange() {
 export function About() {
   useLang();
   const limits: [string, string][] = [
-    ["All ratings are fictional training values. They describe no product.", "Alle Daten sind fiktive Schulungswerte. Sie beschreiben kein Produkt."],
+    ["The calculation is fitted to four published motors from 15 kW to 5 MW. Values between them are training values and describe no product.", "Die Rechnung ist an vier veröffentlichte Motoren von 15 kW bis 5 MW angepasst. Werte dazwischen sind Schulungswerte und beschreiben kein Produkt."],
     ["Currents and torque come from the steady-state equivalent circuit at every moment. The short electrical transients right after switching are not included.", "Ströme und Drehmoment stammen in jedem Moment aus dem stationären Ersatzschaltbild. Die kurzen elektrischen Ausgleichsvorgänge direkt nach dem Schalten fehlen."],
     ["Saturation, the effect of temperature on resistance and the voltage drop of the grid are not calculated.", "Sättigung, der Einfluss der Temperatur auf den Widerstand und der Spannungseinbruch des Netzes werden nicht berechnet."],
     ["Protection is shown as a principle. The limits in the simulator are teaching values, not relay settings.", "Schutz wird als Prinzip gezeigt. Die Grenzwerte im Simulator sind Lernwerte, keine Relaiseinstellungen."],
@@ -19,7 +19,7 @@ export function About() {
     ["Vibration and current spectra, test results and vendor offers are synthetic or fictional.", "Schwingungs- und Stromspektren, Prüfergebnisse und Angebote sind synthetisch oder fiktiv."],
     ["All seven motor types share one 3D size. Power and voltage change the calculation, not the drawn dimensions.", "Alle sieben Motorarten haben im 3D-Bild eine Größe. Leistung und Spannung ändern die Rechnung, nicht die gezeichneten Maße."],
     ["The field picture shows the main wave in smooth iron. It is not a finite element result.", "Das Feldbild zeigt die Grundwelle in glattem Eisen. Es ist kein Finite-Elemente-Ergebnis."],
-    ["The 3D motor is an original design with typical proportions. The air gap and some thin layers are drawn thicker than they are.", "Der 3D-Motor ist ein eigener Entwurf mit typischen Proportionen. Luftspalt und einige dünne Schichten sind dicker gezeichnet als in Wirklichkeit."],
+    ["The 3D motor is an original design with typical proportions. Foot holes, shaft end, bearings and the 0.5 mm air gap follow frame size 160L. Some thin insulation layers are drawn thicker than they are.", "Der 3D-Motor ist ein eigener Entwurf mit typischen Proportionen. Fußlöcher, Wellenende, Lager und der Luftspalt von 0,5 mm folgen der Baugröße 160L. Einige dünne Isolierschichten sind dicker gezeichnet als in Wirklichkeit."],
   ];
   return (
     <div className="stack-lg">

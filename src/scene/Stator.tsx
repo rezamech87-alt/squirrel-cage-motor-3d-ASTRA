@@ -13,7 +13,7 @@ export function Stator({ poles, form, side }: { poles: number; form: boolean; si
   const S = STATOR_SLOTS[poles], r = BORE[poles], d = SLOT_D[poles], w = useMemo(() => makeWinding(S, poles), [S, poles]);
   const PH: MatName[] = useUI((s) => s.phases) ? ["phaseU", "phaseV", "phaseW"] : ["copper", "copper", "copper"];
   const heater = useUI((s) => s.options.heater), selected = useUI((s) => s.selected === "airGap" || s.view === "airgap");
-  const a0 = r + 0.068, a1 = r + d - 0.012, mid = (a0 + a1) / 2, wide = 0.5, rf = (mid + a1) / 2, rn = (a0 + mid) / 2;
+  const a0 = r + 0.068, a1 = r + d - 0.012, mid = (a0 + a1) / 2, wide = 0.54, rf = (mid + a1) / 2, rn = (a0 + mid) / 2;
   const slots = useGeo(() => [0, 1, 2].map((ph) => merge(w.side.flatMap((s, k) => (s.phase === ph ? [slotFill(k, S, mid + 0.004, a1, wide - 0.08), slotFill(k, S, a0, mid - 0.004, wide - 0.08)].map((p) => extrude(p, -L / 2, L / 2)) : [])))), [w]);
   const lead = (i: number): V3[] => side ? [[...polar(a1, (i - 1) * 0.2), top - 0.1], [1.3, (i - 1) * 0.16, 1.3], [1.45, (i - 1) * 0.2, 0.95], [1.62, (i - 1) * 0.24, 0.62]] : [[...polar(a1, Math.PI / 2 - (i - 1) * 0.2), top - 0.1], [(i - 1) * 0.16, 1.14, 1.3], [(i - 1) * 0.2, 1.3, 0.95], [(i - 1) * 0.24, 1.62, 0.62]];
   const ends = useGeo(() => endTurns(w, rf, rn, L / 2, 0.36, d * (form ? 0.17 : 0.19), form), [w, form]);

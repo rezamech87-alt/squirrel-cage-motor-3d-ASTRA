@@ -3,7 +3,11 @@ import { TAU } from "./machine";
 export type Phase = 0 | 1 | 2; // U, V, W
 export interface Winding { slots: number; poles: number; q: number; pitch: number; side: { phase: Phase; sign: 1 | -1 }[] }
 export const STATOR_SLOTS: Record<number, number> = { 2: 36, 4: 36, 6: 36, 8: 48, 10: 60, 12: 72 };
-export const ROTOR_BARS: Record<number, number> = { 2: 28, 4: 28, 6: 33, 8: 44, 10: 47, 12: 58 };
+export const ROTOR_BARS: Record<number, number> = { 2: 28, 4: 28, 6: 26, 8: 44, 10: 44, 12: 56 };
+/** Rule of thumb: an even bar count whose difference from the stator slots stays away from combinations that hum or stick. */
+export function slotRule(qs: number, qr: number, poles: number) {
+  const d = Math.abs(qs - qr); return qr % 2 === 0 && d > 2 && Math.abs(d - poles) > 2;
+}
 
 /** Integer-slot, full-pitch, three-phase winding. Belt order U+ W- V+ U- W+ V- in steps of 60 electrical degrees. */
 export function makeWinding(slots: number, poles: number): Winding {

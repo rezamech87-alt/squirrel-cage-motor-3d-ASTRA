@@ -18,7 +18,7 @@ export function Shaft({ end }: { end: number }) {
           <Geo n="shaft" deps={[end]} f={() => lathe([[0, end], [0.17, end], [0.18, end + 0.02], [0.18, -1.95], [0.225, -1.94], [0.225, -1.6], [0.27, -1.59], [0.27, -1.15], [SHAFT_CORE, -1.14], [SHAFT_CORE, 1.14], [0.27, 1.15], [0.27, 1.59], [0.225, 1.6], [0.225, 2.0], [0.21, 2.02], [0.21, 3.12], [0.185, 3.15], [0, 3.15]])} />
         </Spin>
       </Part>
-      <Part id="key"><Spin><Geo n="steelDark" f={() => box([0.12, 0.13, 0.78], [0, 0.2, 2.6])} /></Spin></Part>
+      <Part id="key"><Spin><Geo n="steelDark" f={() => box([0.12, 0.08, 0.9], [0, 0.2, 2.57])} /></Spin></Part>
     </>
   );
 }

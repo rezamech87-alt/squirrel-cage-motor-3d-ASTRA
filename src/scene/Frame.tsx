@@ -4,7 +4,7 @@ import { t } from "../i18n";
 import { VARIANTS } from "../data/variants";
 import { engine, shown, useUI } from "../store";
 import { Around, Bearing, Spin, useCfg } from "./bits";
-import { EXPLODE as X, H } from "./dims";
+import { BRG, EXPLODE as X, FOOT, H } from "./dims";
 import { V3, box, extrude, lathe, merge, polar, ring, rod, tube } from "./geo";
 import { Cut, Geo, Part, sectionPlane } from "./mats";
 
@@ -26,11 +26,11 @@ export function Housing({ feet, ex }: { feet: boolean; ex: boolean }) {
       <Part id="ribs"><Around radius={1.455} n="frame" angles={RIBS} geo={() => extrude([[-0.09, -0.024], [0.085, -0.012], [0.085, 0.012], [-0.09, 0.024]], -1.6, 1.62)} /></Part>
       {ex && <Part id="flamepath"><Geo n="steelDark" f={() => merge([1, -1].flatMap((z) => Array.from({ length: 12 }, (_, i) => rod(0.05, 0.08, [...polar(1.31, (i * Math.PI) / 6 + 0.26), z * 1.86] as V3, "z", 6))))} /><Geo n="frameDark" f={() => merge([ring(1.24, 1.44, 0.16, 1.63), ring(1.24, 1.44, 0.16, -1.63)])} /></Part>}
       {feet && <Part id="feet">
-        {[1, -1].map((s) => [1.08, -1.08].map((z) => {
-          const p = ([[0.62, -H], [1.72, -H], [1.72, -1.47], [1.34, -1.42], [1.24, -0.68], [1.02, -0.95], [0.76, -1.17]] as [number, number][]).map(([x, y]) => [x * s, y] as [number, number]);
-          return <Geo key={`${s}${z}`} n="frame" f={() => extrude(s > 0 ? p : p.reverse(), z - 0.26, z + 0.26)} />;
+        {[1, -1].map((s) => [FOOT.front, FOOT.rear].map((z) => {
+          const p = ([[0.62, -H], [1.6, -H], [1.6, -1.46], [1.12, -1.43], [1.11, -0.83], [0.92, -1.01], [0.7, -1.18]] as [number, number][]).map(([x, y]) => [x * s, y] as [number, number]);
+          return <Geo key={`${s}${z}`} n="frame" f={() => extrude(s > 0 ? p : p.reverse(), Math.max(z - 0.22, -1.74), z + 0.22)} />;
         }))}
-        <Geo n="steelDark" f={() => merge([1, -1].flatMap((s) => [1.08, -1.08].flatMap((z) => [rod(0.1, 0.02, [s * 1.54, -1.455, z], "y"), rod(0.075, 0.07, [s * 1.54, -1.415, z], "y", 6)])))} />
+        <Geo n="steelDark" f={() => merge([1, -1].flatMap((s) => [FOOT.front, FOOT.rear].flatMap((z) => [rod(0.12, 0.03, [s * FOOT.x, -1.428, z], "y"), rod(0.095, 0.08, [s * FOOT.x, -1.375, z], "y", 6)])))} />
       </Part>}
       <Part id="ground">
         <Geo n="brass" f={() => merge([rod(0.06, 0.12, [1.47, -0.42, 1.25], "x", 6), rod(0.085, 0.02, [1.44, -0.42, 1.25], "x")])} />
@@ -149,11 +149,11 @@ export function Ends({ e, flange, fan, separate, sleeve, box: boxed }: { e: numb
           </Part>
         )}
       </group>
-      {!sleeve && <><group position={[0, 0, e * X.bearingD]}><Part id="bearingDE"><group position={[0, 0, 1.77]}><Bearing ri={0.226} ro={0.499} w={0.27} /></group></Part></group>
+      {!sleeve && <><group position={[0, 0, e * X.bearingD]}><Part id="bearingDE"><group position={[0, 0, 1.77]}><Bearing ri={BRG.ri + 0.001} ro={BRG.ro - 0.001} w={BRG.w} /></group></Part></group>
       <group position={[0, 0, e * X.shieldN]} rotation={[0, Math.PI, 0]}>{!boxed && <Shield id="shieldNDE" />}</group>
       <group position={[0, 0, e * X.bearingN]}>
-        <Part id="bearingNDE"><group position={[0, 0, -1.77]}><Bearing ri={0.226} ro={o.insulated ? 0.475 : 0.499} w={0.27} /></group></Part>
-        {o.insulated && <Part id="insulatedBearing"><Geo n="ceramic" f={() => merge([ring(0.476, 0.499, 0.27, -1.77), ring(0.42, 0.476, 0.012, -1.63), ring(0.42, 0.476, 0.012, -1.911)])} /></Part>}
+        <Part id="bearingNDE"><group position={[0, 0, -1.77]}><Bearing ri={BRG.ri + 0.001} ro={o.insulated ? 0.475 : BRG.ro - 0.001} w={BRG.w} /></group></Part>
+        {o.insulated && <Part id="insulatedBearing"><Geo n="ceramic" f={() => merge([ring(0.476, 0.499, 0.25, -1.77), ring(0.42, 0.476, 0.012, -1.638), ring(0.42, 0.476, 0.012, -1.902)])} /></Part>}
       </group>
       {boxed && [1, -1].map((s) => <group key={s} position={[0, 0, e * (s > 0 ? X.shieldD : X.shieldN)]} rotation={[0, s > 0 ? 0 : Math.PI, 0]}><Part id={s > 0 ? "shieldDE" : "shieldNDE"}><Geo n="frameDark" f={() => lathe([[0.5, 1.6], [0.62, 1.6], [0.66, 1.9], [0.6, 2.04], [0.26, 2.04], [0.26, 1.94], [0.5, 1.94], [0.5, 1.6]])} /></Part></group>)}</>}
       {o.grease && !boxed && <Lubrication e={e} />}
@@ -171,7 +171,7 @@ export function Ends({ e, flange, fan, separate, sleeve, box: boxed }: { e: numb
       </group>
       <group position={[0, 0, e * X.cover]}>
         <Part id="fanCover">
-          <Geo n="cover" f={() => lathe([[1.56, -1.66], [1.585, -1.66], [1.585, -2.66], [1.44, -2.84], [1.22, -2.86], [1.22, -2.83], [1.42, -2.81], [1.56, -2.65], [1.56, -1.66]])} />
+          <Geo n="cover" f={() => lathe([[1.56, -1.76], [1.585, -1.76], [1.585, -2.66], [1.44, -2.84], [1.22, -2.86], [1.22, -2.83], [1.42, -2.81], [1.56, -2.65], [1.56, -1.76]])} />
           <Geo n="cover" f={() => merge([...[0.35, 0.5, 0.65, 0.8, 0.95, 1.1, 1.22].map((r) => new THREE.TorusGeometry(r, 0.013, 6, 72).translate(0, 0, -2.845)), ...Array.from({ length: 4 }, (_, i) => box([2.48, 0.03, 0.03], [0, 0, -2.845], [0, 0, (i * Math.PI) / 4]))])} />
           <Geo n="cover" f={() => merge([45, 135, 225, 315].map((a) => box([0.2, 0.1, 0.12], [...polar(1.47, a * deg), -1.76] as V3, [0, 0, a * deg])))} />
         </Part>
@@ -196,4 +196,4 @@ function EndCap({ e }: { e: number }) {
 function GroundBrush({ e }: { e: number }) {
   return <group position={[0, 0, e * X.shieldD]}><Part id="groundBrush"><Geo n="carbon" f={() => box([0.09, 0.16, 0.07], [0, 0.295, 2.2])} /><Geo n="brass" f={() => merge([box([0.13, 0.12, 0.11], [0, 0.42, 2.2]), box([0.13, 0.05, 0.2], [0, 0.5, 2.12])])} /><Geo n="earth" f={() => tube([[0, 0.48, 2.2], [0.15, 0.62, 2.16], [0.35, 0.7, 2.08]], 0.02)} /></Part></group>;
 }
-export const Rails = () => <Geo n="rail" f={() => merge([1, -1].map((s) => box([0.6, 0.24, 3.4], [s * 1.5, -H - 0.121, 0])))} />;
+export const Rails = () => <Geo n="rail" f={() => merge([1, -1].map((s) => box([0.56, 0.24, 3.6], [s * FOOT.x, -H - 0.121, 0])))} />;

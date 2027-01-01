@@ -1,6 +1,6 @@
 /**
  * Steady-state squirrel-cage induction machine: single-phase equivalent circuit in star-equivalent values.
- * All ratings are fictional training values. Equations and limits: INDUCTION_MOTOR_MODEL.md.
+ * The circuit is fitted to four published motors; values between them are training values. Equations and limits: INDUCTION_MOTOR_MODEL.md.
  */
 export const TAU = Math.PI * 2, RT3 = Math.sqrt(3);
 export const POLES = [2, 4, 6, 8, 10, 12] as const;
@@ -32,24 +32,38 @@ export interface Op {
   t: number; tShaft: number; phi2: number; // phi2 = lag of the rotor current
 }
 const lerp = (a: number, b: number, x: number) => a + (b - a) * x;
-const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const XM: Record<number, number> = { 2: 1.2, 4: 1, 6: 0.8, 8: 0.66, 10: 0.57, 12: 0.5 };
 const NMAX: Record<number, number> = { 2: 4500, 4: 3000, 6: 2400, 8: 2000, 10: 1700, 12: 1500 };
 /** Running resistance, locked resistance and locked leakage of each cage relative to the cast aluminium cage. */
 const CAGE: Record<CageKind, [number, number, number]> = { aluminium: [1, 1, 1], copper: [0.68, 0.72, 1], deepbar: [0.95, 1.4, 0.9], double: [1.1, 2, 1.12] };
 
+/**
+ * Circuit values of four published 4-pole motors, found by fitting this model to their data sheets (data/reference.ts, tool: tools/fit.ts).
+ * Inertia: 15 kW from a comparable 160 motor, the two large ones from the data sheet, 90 kW estimated.
+ * Impedances are relative to un^2 / (pn / 0.78); friction and additional losses to the rated power; inertia in kg m2. Between the points values follow power laws.
+ */
+const FIT = [
+  { pn: 15e3, r1: 0.02117, x1: 0.05739, xm: 2.722, rfe: 54.63, r2Run: 0.02175, r2Lock: 0.0284, x2Run: 0.1519, x2Lock: 0.06503, pfw: 0.01538, add: 0.001949, harm: 0.2, j: 0.1138 },
+  { pn: 90e3, r1: 0.01396, x1: 0.07816, xm: 3.767, rfe: 75.01, r2Run: 0.01102, r2Lock: 0.03759, x2Run: 0.1861, x2Lock: 0.07024, pfw: 0.004059, add: 0.004889, harm: 0.15, j: 1.3 },
+  { pn: 1.25e6, r1: 0.007536, x1: 0.1619, xm: 3.015, rfe: 94.81, r2Run: 0.00696, r2Lock: 0.02165, x2Run: 0.08293, x2Lock: 0.03843, pfw: 0.006535, add: 0.01189, harm: 0.1, j: 22 },
+  { pn: 5e6, r1: 0.0045, x1: 0.1846, xm: 4.644, rfe: 150, r2Run: 0.01069, r2Lock: 0.02222, x2Run: 0.1029, x2Lock: 0.0344, pfw: 0.004509, add: 0.009129, harm: 0.08, j: 88 },
+];
+type FitKey = Exclude<keyof (typeof FIT)[number], "pn">;
+function fitted(k: FitKey, pn: number) {
+  const i = pn < FIT[1].pn ? 0 : pn < FIT[2].pn ? 1 : 2, a = FIT[i], b = FIT[i + 1];
+  return a[k] * (b[k] / a[k]) ** (Math.log(pn / a.pn) / Math.log(b.pn / a.pn));
+}
 export function makeMachine(spec: Spec): Machine {
-  const { pn, un, poles, cage } = spec, z = (un * un) / (pn / 0.78), g = clamp(Math.log(pn / 7500) / Math.log(5e6 / 7500), 0, 1);
+  const { pn, un, poles, cage } = spec, z = (un * un) / (pn / 0.78), q = (k: FitKey) => fitted(k, pn);
   const [kr, kl, kx] = CAGE[cage], ns = syncSpeed(FN, poles), tb = pn / omega(ns);
   const m = {
-    spec, pn, un, poles, r1: lerp(0.029, 0.006, g ** 0.7) * z, x1: lerp(0.075, 0.1, g) * z, xm: lerp(2.6, 3.7, g) * XM[poles] * z, rfe: lerp(50, 170, g) * z,
-    r2Run: lerp(0.027, 0.0055, g ** 0.7) * kr * z, r2Lock: lerp(0.048, 0.021, g ** 0.7) * kl * z, x2Run: 0.11 * z, x2Lock: 0.075 * kx * z,
-    harm: lerp(0.4, 0.12, g) * tb, iStart: (6 * pn) / 0.78 / (RT3 * un),
-    pfw: pn * lerp(0.009, 0.005, g) * (poles === 2 ? 1.7 : 1), kAdd: 0, nMax: g > 0.45 ? ns * 1.2 : NMAX[poles],
-    j: 0.09 * (pn / 15000) ** 1.25 * (poles / 4) ** 1.5,
+    spec, pn, un, poles, r1: q("r1") * z, x1: q("x1") * z, xm: q("xm") * XM[poles] * z, rfe: q("rfe") * z,
+    r2Run: q("r2Run") * kr * z, r2Lock: q("r2Lock") * kl * z, x2Run: q("x2Run") * z, x2Lock: q("x2Lock") * kx * z,
+    harm: q("harm") * tb, iStart: (6 * pn) / 0.78 / (RT3 * un),
+    pfw: pn * q("pfw") * (poles === 2 ? 1.7 : poles === 4 ? 1 : (4 / poles) ** 0.5), kAdd: 0, nMax: pn > 4e5 ? ns * 1.2 : NMAX[poles], j: q("j") * (poles / 4) ** 1.5,
   } as Machine;
   // Additional losses follow the square of the current. The rated speed is a result, not an input.
-  const pAdd = lerp(0.016, 0.006, g) * pn, iGuess = pn / (RT3 * un * 0.8); m.kAdd = pAdd / iGuess ** 2;
+  const pAdd = q("add") * pn, iGuess = pn / (RT3 * un * 0.8); m.kAdd = pAdd / iGuess ** 2;
   let lo = ns * 0.85, hi = ns;
   for (let i = 0; i < 60; i++) { const n = (lo + hi) / 2; if (solve(m, { u: un, f: FN }, n).pshaft > pn) lo = n; else hi = n; }
   m.rated = solve(m, { u: un, f: FN }, (lo + hi) / 2); m.tn = m.rated.tShaft; m.rated.flux = 1;
