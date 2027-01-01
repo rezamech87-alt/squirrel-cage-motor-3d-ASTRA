@@ -2,6 +2,8 @@
 
 A 3D simulator that explains squirrel-cage induction motors, from the first idea of a turning field to motor selection and fault finding. In English and German, for beginners and engineers. Developed by Reza Mardani.
 
+**[Open the simulator](https://rezamech87-alt.github.io/squirrel-cage-motor-3d-ASTRA/)**
+
 ![Complete motor](docs/screenshots/motor.png)
 
 ## What is inside

@@ -14,4 +14,4 @@ Phase plan: section 52 of the brief. Updated after each phase.
 - [x] 9 31 lessons in two languages
 - [x] 10 End-to-end tests, visual review, performance, documents
 
-Open: nothing from the phase plan. Limits: SIMULATION_ASSUMPTIONS.md. Not tested: TEST_RESULTS.md. Not published.
+Open: nothing from the phase plan. Limits: SIMULATION_ASSUMPTIONS.md. Not tested: TEST_RESULTS.md. Published on GitHub Pages on 1 January 2027.

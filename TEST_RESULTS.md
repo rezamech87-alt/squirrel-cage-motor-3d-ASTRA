@@ -33,5 +33,4 @@ Measured in a browser without a window and without the frame limit, high graphic
 
 - The Mac mini with 24 GB named in the brief
 - Safari, Firefox, Windows, real phones and tablets
-- The workflows on GitHub, because nothing was published
 - Results against a real motor on a test bench
