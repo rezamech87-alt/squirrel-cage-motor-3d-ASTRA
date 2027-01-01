@@ -94,7 +94,7 @@ textarea.field { width: 100%; resize: vertical; }
 .note { color: var(--ink2); font-size: 14px; }
 .warnbox { border-left: 4px solid var(--warn); background: #f6eccf; padding: 8px 12px; font-size: 14.5px; }
 .errbox { border-left: 4px solid var(--fault); background: #f7dcd8; padding: 8px 12px; font-size: 14.5px; }
-.formula { font-family: var(--cond); font-weight: 500; font-size: 16.5px; background: var(--well); border-left: 4px solid var(--line); padding: 7px 12px; overflow-x: auto; }
+.formula { font-family: var(--cond); font-weight: 500; font-size: 16.5px; background: var(--well); border-left: 4px solid var(--line); padding: 7px 12px; overflow-x: auto; white-space: pre-wrap; }
 .cols { display: grid; gap: 18px 26px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); align-items: start; }
 .cols.tight { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px 22px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }

@@ -1,21 +1,24 @@
-# Electric Motor Engineering Academy
+# Squirrel-Cage Motor Engineering Simulator
 
-An interactive 3D simulator that explains how electric motors work, in English and German, for beginners and for advanced learners. Developed by Reza Mardani.
+A 3D simulator that explains squirrel-cage induction motors, from the first idea of a turning field to motor selection and fault finding. In English and German, for beginners and engineers. Developed by Reza Mardani.
 
-**Stage one** contains two complete induction motors: squirrel-cage and slip-ring.
+![Complete motor](docs/screenshots/motor.png)
 
-| Page | What you can do |
+## What is inside
+
+| Area | Content |
 | --- | --- |
-| 3D motor | Start, load, stall and coast the motor. 14 views: complete, transparent, two sections, stator, rotor, air gap, winding, bearing, terminal box, slip rings, cooling air, field, exploded. Click any part for an explanation, isolate it or hide it. |
-| Electricity basics | Seven lessons: Ohm's law and energy, direct and alternating current, three phases, line and phase values, power factor, sine and pulses, voltage levels |
-| Magnetic field | See the field rotate while the stator stands still, for 2 to 12 poles |
-| Speed and poles | Calculator for synchronous speed, and the four speeds that are often mixed up |
-| Torque and current | Live curves, key points, experiments, external rotor resistance, comparison of cage, slip-ring and converter |
-| Motor types | Ten types and seven families. Types without their own model are marked "planned". |
+| 3D motor | Seven constructions from 7.5 kW low voltage to 5 MW medium voltage. 16 views: complete, transparent, sections, exploded, field, cooling, torque flow and more. Every part can be clicked, isolated and hidden. |
+| How it works | Electricity, rotating field, speed and poles, torque and current, equivalent circuit |
+| Starting and drives | Direct, star-delta, soft starter and frequency converter side by side; low and medium voltage |
+| Construction | Cooling, insulation, bearings and mounting, protection, design check |
+| Selection | Loads and efficiency, nameplate, inquiry with three invented offers, replacement, calculators |
+| Condition | 22 faults, monitoring with spectra, test bench |
+| Lessons | 31 lessons with 3D scene, diagram, worked example and quiz. Progress stays in the browser. |
 
-The picture runs in slow motion. The true speed is always shown next to it.
+The picture runs in slow motion. The true speed is always shown next to it. All graphs, numbers and animations use the same simulation state.
 
-## Run it
+## Open it
 
 Node 22 or newer.
 
@@ -27,21 +30,33 @@ npm install
 npm run dev
 ```
 
-Checks: `npm test` (physics, geometry, content), `npm run build`, `npm run e2e` (browser; run the build first, and `npx playwright install chromium` once).
+Then open the address shown in the terminal. For the finished version run `npm run build` and `npm run preview`.
 
-## Publish
+## Checks
 
-`.github/workflows/pages.yml` publishes to GitHub Pages. It only runs when started by hand. Pages needs a public repository or a paid GitHub plan.
+| Command | Checks |
+| --- | --- |
+| `npm test` | physics, geometry, texts, import and export |
+| `npm run build` | types and production build |
+| `npm run e2e` | the built app in a browser. Run the build first, and `npx playwright install chromium` once. |
 
-## Structure
+Results: [TEST_RESULTS.md](TEST_RESULTS.md)
 
-- `src/sim`: physics without any display code (`machine` circuit, `engine` motion over time, `winding`, `electric` lessons)
-- `src/scene`: procedural 3D geometry, one file per assembly
-- `src/data`: part explanations and views in both languages
-- `src/ui`: pages and controls
+## GitHub Pages
 
-More: [MOTOR_MODEL.md](MOTOR_MODEL.md), [SIMULATION_ASSUMPTIONS.md](SIMULATION_ASSUMPTIONS.md), [SOURCES.md](SOURCES.md).
+`.github/workflows/pages.yml` publishes the app, but only when it is started by hand:
 
-## Not for real work
+1. In the repository open Settings, Pages, and set Source to "GitHub Actions".
+2. Open Actions, "Publish on GitHub Pages", Run workflow.
 
-All motors are fictional. Do not use this simulator to design, select, wire, start or protect real equipment. It is not connected to any manufacturer.
+Pages needs a public repository or a paid GitHub plan.
+
+## Documents
+
+[User guide](USER_GUIDE.md) · [Architecture](ARCHITECTURE.md) · [Engineering overview](ENGINEERING.md) · [Magnetic field](ELECTROMAGNETIC_MODEL.md) · [Motor model](INDUCTION_MOTOR_MODEL.md) · [Starting](STARTING_METHODS.md) · [Converter](VFD_MODEL.md) · [Low and medium voltage](LV_AND_MV_MOTORS.md) · [Heat](THERMAL_MODEL.md) · [Selection](MOTOR_SELECTION.md) · [Monitoring](CONDITION_MONITORING.md) · [Assumptions and limits](SIMULATION_ASSUMPTIONS.md) · [Sources](SOURCES.md) · [Progress](PROGRESS.md)
+
+## Notice
+
+**Educational simulator — not for actual motor design, equipment selection, electrical installation, commissioning or safety-system design.**
+
+The motors are fictional. Four published motors were used to check the model. The project is not connected to any manufacturer.

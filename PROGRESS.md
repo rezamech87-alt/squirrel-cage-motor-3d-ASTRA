@@ -12,4 +12,6 @@ Phase plan: section 52 of the brief. Updated after each phase.
 - [x] 8 Faults, monitoring, test bench
 - [x] Accuracy review with the machine-design method: circuit fitted to four published motors, dimensions of frame 160L, design check page
 - [x] 9 31 lessons in two languages
-- [ ] 10 End-to-end tests, visual review, performance, documents
+- [x] 10 End-to-end tests, visual review, performance, documents
+
+Open: nothing from the phase plan. Limits: SIMULATION_ASSUMPTIONS.md. Not tested: TEST_RESULTS.md. Not published.
